@@ -1,176 +1,151 @@
 ---
 export interface Props {
-  eyebrow?: string;
-  title?: string;
-  location?: string;
+  brand?: string;
+  headline?: string;
+  support?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
 }
+
 const {
-  eyebrow = "Analytics + AI pipelines + Full-Stack Apps",
-  title = "AI + DATA SYSTEMS STRATEGIST",
-  location = "Coding globally from New Mexico."
+  brand = "Pronoia",
+  headline = "Freelance systems, shipped under a house brand.",
+  support = "Pronoia is the freelance LLC of Jingtix — a 2026 parent brand for product, data, and digital craft.",
+  primaryHref = "/contact",
+  primaryLabel = "Start a project",
+  secondaryHref = "/about",
+  secondaryLabel = "Meet the house",
 } = Astro.props;
 ---
 
-<section class="full-bleed">
-  <div class="bg-transparent text-[var(--color-ink)]">
+<section class="full-bleed relative min-h-[min(92vh,920px)] flex items-end overflow-hidden">
+  <!-- Dominant visual plane -->
+  <div class="absolute inset-0 hero-plane" aria-hidden="true">
+    <div class="hero-orb hero-orb-a motion-safe"></div>
+    <div class="hero-orb hero-orb-b motion-safe"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-horizon motion-safe"></div>
+    <div class="hero-constellation motion-safe" id="hero-stars"></div>
+  </div>
 
-    <!-- top band: logo / nav / hire me (boxed grid) -->
-    <div class="grid grid-cols-2 border-y ink-rule">
-      <div class="p-3 md:p-4 border-r ink-rule flex items-center font-semibold tracking-wide">
-            <a href="/" class="no-underline hover:underline hover:decoration-[var(--color-brand)] transition">
-            OO
-            </a>
-        </div>
+  <div class="relative z-10 container-page w-full pb-12 md:pb-20 pt-20 md:pt-24">
+    <p class="eyebrow reveal">Jingtix · Parent brand · 2026</p>
 
-      <div class="p-3 md:p-4 border-r ink-rule flex items-center justify-center gap-8">
-        <a href="/about" class="no-underline hover:underline">About</a>
-        <a href="/work"  class="no-underline hover:underline">Work</a>
-        <a href="/contact" class="no-underline hover:underline">Contact</a>
-      </div>
+    <h1 class="brand-mark hero-wordmark reveal reveal-delay-1 mt-4 md:mt-5 text-[var(--color-ink)]">
+      {brand}
+    </h1>
 
-    </div>
+    <p class="reveal reveal-delay-2 mt-5 md:mt-6 max-w-xl text-lg sm:text-xl md:text-2xl font-medium tracking-tight text-[var(--color-ink)]">
+      {headline}
+    </p>
 
-    <!-- binary ticker (seamless drift + flicker; velocity-sensitive) -->
-    <div class="px-6 md:px-8 border-b ink-rule">
-      <div class="ticker-viewport py-2" aria-hidden="true">
-        <div id="binary-track" class="binary-track"></div>
-      </div>
-    </div>
+    <p class="reveal reveal-delay-3 mt-3 md:mt-4 max-w-lg text-base md:text-lg text-[var(--color-ink-soft)]">
+      {support}
+    </p>
 
-    <script is:inline>
-    (() => {
-    const track = document.getElementById('binary-track');
-    if (!track) return;
-
-    // ---------- CONFIG ----------
-    const DIGITS_PER_CHUNK = 150;
-    const DIRECTION = 1;                // 1 = left→right, -1 = right→left
-    const BASE_SPEED = 25;              // px/s at rest
-    const MAX_SPEED  = 90;              // px/s cap
-    const MAX_MOUSE  = 1400;            // px/s → maps to MAX_SPEED
-
-    const FLICKER_INTERVAL_MS = 120;
-    const MIN_PORTION = 0.12;           // min % of digits flipped per tick
-    const MAX_PORTION = 0.35;           // max % when moving fast
-
-    // ---------- BUILD TWO IDENTICAL CHUNKS ----------
-    function buildChunkEl() {
-        const el = document.createElement('span');
-        el.className = 'chunk';
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < DIGITS_PER_CHUNK; i++) {
-        const s = document.createElement('span');
-        s.className = 'bit';
-        s.textContent = Math.random() < 0.5 ? '0' : '1';
-        frag.appendChild(s);
-        if (i !== DIGITS_PER_CHUNK - 1) frag.appendChild(document.createTextNode(' '));
-        }
-        el.appendChild(frag);
-        return el;
-    }
-
-    const chunkA = buildChunkEl();
-    const chunkB = chunkA.cloneNode(true);
-    track.appendChild(chunkA);
-    track.appendChild(chunkB);
-
-    const bitsA = [...chunkA.querySelectorAll('.bit')];
-    const bitsB = [...chunkB.querySelectorAll('.bit')];
-    const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // ---------- mouse speed (use global if present; fallback local) ----------
-    let localSpeed = 0, lx = 0, ly = 0, lt = performance.now();
-    const smooth = 0.15;
-    const viewport = track.parentElement;
-
-    viewport.addEventListener('pointermove', (e) => {
-        const now = performance.now();
-        const dt = Math.max(1, now - lt) / 1000;
-        const dx = e.clientX - lx, dy = e.clientY - ly;
-        const inst = Math.hypot(dx, dy) / dt;
-        localSpeed = localSpeed + (inst - localSpeed) * smooth;
-        lx = e.clientX; ly = e.clientY; lt = now;
-    }, { passive: true });
-
-    const mouseSpeed = () =>
-        typeof window.__mouseSpeed === 'number' ? window.__mouseSpeed : localSpeed;
-
-    const curve = (ms) => { // techno S-curve 0..1
-        const x = Math.max(0, Math.min(1, ms / MAX_MOUSE));
-        return x*x*(3 - 2*x);
-    };
-
-    // ---------- FLICKER ----------
-    let flickerId = null;
-    function startFlicker() {
-        if (prefersReduce) return;
-        clearInterval(flickerId);
-        flickerId = setInterval(() => {
-        const k = curve(mouseSpeed());
-        const portion = MIN_PORTION + (MAX_PORTION - MIN_PORTION) * k;
-        const n = Math.max(1, Math.floor(bitsA.length * portion));
-        for (let i = 0; i < n; i++) {
-            const idx = (Math.random() * bitsA.length) | 0;
-            const val = Math.random() < 0.5 ? '0' : '1';
-            bitsA[idx].textContent = val;
-            bitsB[idx].textContent = val; // mirror for a seamless wrap
-        }
-        }, FLICKER_INTERVAL_MS);
-    }
-
-    // ---------- DRIFT (seamless modulo) ----------
-    let last = performance.now();
-    let t = 0;
-
-    const wA = () => chunkA.offsetWidth || chunkA.getBoundingClientRect().width || 1;
-
-    function raf(now) {
-        const dt = (now - last) / 1000; last = now;
-
-        if (!prefersReduce) {
-        const k = curve(mouseSpeed());
-        const speed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * k;
-
-        t += speed * dt;
-        const w = wA();
-
-        if (DIRECTION === 1) {
-            const x = (t % w) - w;             // keep in [-w, 0)
-            track.style.transform = `translate3d(${x}px,0,0)`;
-        } else {
-            const x = -(t % w);                // keep in [0, w)
-            track.style.transform = `translate3d(${x}px,0,0)`;
-        }
-        }
-        requestAnimationFrame(raf);
-    }
-
-    startFlicker();
-    requestAnimationFrame(raf);
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) clearInterval(flickerId);
-        else startFlicker();
-    });
-
-    let to;
-    window.addEventListener('resize', () => {
-        clearTimeout(to);
-        to = setTimeout(() => { last = performance.now(); }, 120);
-    });
-    })();
-    </script>
-    <!-- giant headline -->
-    <div class="px-6 md:px-8">
-      <div class="py-10 md:py-14">
-        <h1 class="uppercase font-[var(--font-display)] leading-[0.86] tracking-[.5px] text-[clamp(56px,10vw,172px)]">
-          {title}
-        </h1>
-      </div>
-
-      <div class="border-t ink-rule"></div>
-      <p class="text-center py-3 md:py-4 text-sm md:text-base opacity-90">{eyebrow}</p>
-      <div class="border-t ink-rule"></div>
+    <div class="reveal reveal-delay-4 mt-8 md:mt-9 flex flex-wrap gap-3">
+      <a href={primaryHref} class="btn btn-primary">{primaryLabel}</a>
+      <a href={secondaryHref} class="btn btn-ghost">{secondaryLabel}</a>
     </div>
   </div>
 </section>
+
+<style>
+  .hero-wordmark {
+    font-size: clamp(2.6rem, 11.2vw, 8.75rem);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+    max-width: 100%;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  .hero-plane {
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(231, 238, 243, 0.12) 48%, rgba(231, 238, 243, 0.94) 100%),
+      radial-gradient(ellipse 55% 45% at 72% 28%, rgba(20, 150, 138, 0.35), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 18% 48%, rgba(212, 137, 58, 0.22), transparent 65%);
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    animation: drift 9s ease-in-out infinite;
+  }
+
+  .hero-orb-a {
+    width: min(48vw, 420px);
+    height: min(48vw, 420px);
+    top: 6%;
+    right: 4%;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.85), rgba(20, 150, 138, 0.35) 45%, transparent 70%);
+  }
+
+  .hero-orb-b {
+    width: min(32vw, 280px);
+    height: min(32vw, 280px);
+    top: 28%;
+    left: 4%;
+    background: radial-gradient(circle at 40% 40%, rgba(255, 236, 210, 0.7), rgba(212, 137, 58, 0.28) 50%, transparent 72%);
+    animation-delay: -3s;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(to right, rgba(19, 32, 41, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(19, 32, 41, 0.12) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 55% at 62% 32%, #000 18%, transparent 75%);
+  }
+
+  .hero-horizon {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 42%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(11, 107, 99, 0.5), rgba(212, 137, 58, 0.4), transparent);
+    animation: shimmer 6s linear infinite;
+    background-size: 200% 100%;
+  }
+
+  .hero-constellation {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-constellation :global(.star) {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    opacity: 0.35;
+    animation: drift 7s ease-in-out infinite;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById("hero-stars");
+    if (!root || root.childElementCount) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const count = reduce ? 8 : 18;
+    for (let i = 0; i < count; i++) {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.style.left = `${8 + Math.random() * 84}%`;
+      star.style.top = `${10 + Math.random() * 55}%`;
+      star.style.animationDelay = `${-Math.random() * 7}s`;
+      star.style.opacity = String(0.18 + Math.random() * 0.35);
+      root.appendChild(star);
+    }
+  })();
+</script>

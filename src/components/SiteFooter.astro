@@ -1,0 +1,27 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="full-bleed mt-8 border-t border-[var(--color-line)]">
+  <div class="container-page py-10 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+    <div class="space-y-3 max-w-md">
+      <p class="brand-mark text-2xl">Pronoia</p>
+      <p class="text-sm text-[var(--color-ink-soft)] leading-relaxed">
+        Freelance LLC operating under
+        <span class="text-[var(--color-ink)] font-semibold">Jingtix</span>,
+        the parent brand founded in 2026.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-[var(--color-ink-soft)]">
+      <a href="/about" class="no-underline hover:text-[var(--color-ink)]">About</a>
+      <a href="/services" class="no-underline hover:text-[var(--color-ink)]">Services</a>
+      <a href="/contact" class="no-underline hover:text-[var(--color-ink)]">Contact</a>
+    </div>
+  </div>
+
+  <div class="container-page pb-8 flex flex-col sm:flex-row gap-2 sm:items-center justify-between text-xs text-[var(--color-ink-soft)]">
+    <p>© {year} Pronoia LLC. A Jingtix company.</p>
+    <p class="tracking-[0.14em] uppercase">Brand · 2026</p>
+  </div>
+</footer>
