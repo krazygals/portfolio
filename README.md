@@ -1,12 +1,29 @@
-# React + Vite
+# Pronoia — Freelance LLC under Jingtix
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Marketing site for **Pronoia LLC**, the freelance operating company linked to **Jingtix**, the parent brand established in 2026.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [Astro](https://astro.build/)
+- Tailwind CSS v4
+- React island support (available for interactive components)
 
-## Expanding the ESLint configuration
+## Commands
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Pronoia hero + Jingtix relationship + offerings |
+| `/about` | Brand story and company structure |
+| `/services` | Freelance services and engagement process |
+| `/contact` | Inquiry form + email |
+
+`/work` redirects to `/services`.
