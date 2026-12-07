@@ -12,14 +12,14 @@ export default {
           700: "#171a24",
         },
         neon: {
-          500: "#a78bfa", // soft purple
-          600: "#8b5cf6",
-          700: "#7c3aed",
-          900: "#4c1d95",
+          500: "#d4d4d4", // light gray
+          600: "#a3a3a3",
+          700: "#737373",
+          900: "#404040",
         },
         accent: {
-          400: "#22d3ee", // cyan pop
-          500: "#06b6d4",
+          400: "#e5e5e5",
+          500: "#a3a3a3",
         },
       },
       fontFamily: {
@@ -27,7 +27,7 @@ export default {
         sans: ["Inter", "ui-sans-serif", "system-ui"],
       },
       boxShadow: {
-        glow: "0 0 40px rgba(124, 58, 237, 0.35)",
+        glow: "0 0 40px rgba(255, 255, 255, 0.18)",
       },
       animation: {
         "float-slow": "float 10s ease-in-out infinite",
