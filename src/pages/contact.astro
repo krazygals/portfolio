@@ -1,5 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+
+const contactEmail =
+  import.meta.env.PUBLIC_CONTACT_EMAIL || "hello@pronoia.llc";
+const formspreeEndpoint =
+  import.meta.env.PUBLIC_FORMSPREE_ENDPOINT ||
+  "https://formspree.io/f/myzlkpny";
 ---
 
 <Base
@@ -25,10 +31,10 @@ import Base from "../layouts/Base.astro";
         <div>
           <p class="eyebrow">Email</p>
           <a
-            href="mailto:hello@pronoia.llc"
+            href={`mailto:${contactEmail}`}
             class="mt-2 inline-block text-xl md:text-2xl font-semibold tracking-tight no-underline hover:text-[var(--color-brand)]"
           >
-            hello@pronoia.llc
+            {contactEmail}
           </a>
         </div>
         <div>
@@ -49,7 +55,7 @@ import Base from "../layouts/Base.astro";
 
       <form
         id="contactForm"
-        action="https://formspree.io/f/myzlkpny"
+        action={formspreeEndpoint}
         method="POST"
         class="space-y-5"
       >
