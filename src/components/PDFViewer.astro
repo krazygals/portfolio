@@ -123,14 +123,6 @@ canvas{
   const stage   = root.querySelector('.stage');
   const wrap    = root.querySelector('.canvas-wrap');
 
-  // CSS zoom factor (visual only, does not change layout)
-  let z = 1;
-  const setZ = (v)=>{
-  z = Math.max(0.5, Math.min(4, v));
-  wrap.style.setProperty('--z', z);
-  queueRender(pageNum);     // ⬅ re-render at higher pixel density for sharpness
-  };
-
   // pdf.js setup
   function waitPdf() {
     if (!window.pdfjsLib) return setTimeout(waitPdf, 30);
@@ -143,10 +135,16 @@ canvas{
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
     let pdfDoc=null, pageNum=1, rendering=false;
+    let z = 1;
+    function setZ(value) {
+      z = Math.max(0.5, Math.min(4, value));
+      wrap.style.setProperty('--z', z);
+      queueRender(pageNum);
+    }
 
     // Render one page to a base size that fits the stage width
     async function renderPage(num){
-      if (rendering) return;
+      if (rendering || !pdfDoc || stage.clientWidth <= 20) return;
       rendering = true;
       const page = await pdfDoc.getPage(num);
 
@@ -196,6 +194,12 @@ canvas{
       e.preventDefault();
       const el = root;
       if (!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.();
+    });
+
+    // A collapsed case study has no usable width until its accordion opens.
+    const caseStudy = root.closest('details');
+    caseStudy?.addEventListener('toggle', () => {
+      if (caseStudy.open) queueRender(pageNum);
     });
 
     // Refit base size on resize; keep same z

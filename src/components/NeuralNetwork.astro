@@ -1,0 +1,244 @@
+---
+import { featuredProjects } from "../data/featured-projects";
+---
+
+<neural-projects id="network-title" aria-label="Neural project explorer">
+  <canvas data-neural-canvas aria-hidden="true"></canvas>
+  <div class="interaction" data-neural-input aria-hidden="true"></div>
+  <div class="projects" aria-label="Featured projects">
+    {featuredProjects.map((project, index) => (
+      <button
+        type="button"
+        class="project-node"
+        data-project-node={index}
+        data-project-id={project.id}
+        aria-controls={`preview-${project.id}`}
+        aria-expanded="false"
+      >
+        <span>{project.title}</span>
+      </button>
+    ))}
+  </div>
+  {featuredProjects.map((project, index) => (
+    <article
+      class="project-preview"
+      id={`preview-${project.id}`}
+      data-project-preview={index}
+      aria-labelledby={`title-${project.id}`}
+      hidden
+    >
+      <div class="preview-body">
+        <p class="specialty">{project.number && <span>{project.number} · </span>}{project.specialty}</p>
+        <h2 tabindex="-1" id={`title-${project.id}`}>{project.title}</h2>
+        <p class="project-description">{project.description}</p>
+        <ul aria-label="Technologies">
+          {project.technologies.map((technology) => <li>{technology}</li>)}
+        </ul>
+        <a href={project.href} class="case-study">View Case Study <span aria-hidden="true">→</span></a>
+        <button type="button" class="close-preview" data-close-preview aria-label="Close project preview">×</button>
+      </div>
+    </article>
+  ))}
+</neural-projects>
+
+<script>
+  import { mountNeuralProjects } from "../scripts/neural-projects";
+
+  class NeuralProjects extends HTMLElement {
+    cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup = mountNeuralProjects(this);
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get("neural-projects")) {
+    customElements.define("neural-projects", NeuralProjects);
+  }
+</script>
+
+<style>
+  neural-projects {
+    display: block;
+    min-height: clamp(8rem, 24svh, 15rem);
+    scroll-margin-top: 60svh;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .interaction {
+    display: none;
+    position: absolute;
+    inset: 0 1rem;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  [data-ready] .interaction { display: block; }
+  .interaction:active { cursor: grabbing; }
+  [data-neuron-hover] .interaction { cursor: pointer; }
+  [data-ready] [data-offscreen] { pointer-events: auto; }
+
+  .projects {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 0;
+  }
+
+  [data-ready] .projects {
+    display: block;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  .project-node {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.5rem;
+    color: #e2eeff;
+    cursor: pointer;
+  }
+
+  [data-ready] .project-node {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate3d(var(--node-x), var(--node-y), 0) translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
+  [data-ready] .project-node span {
+    display: inline-block;
+    color: #eff6ff;
+    background: #07111ddd;
+    padding: 0.15rem 0.4rem;
+    text-shadow: 0 1px 4px #000;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-ready] .project-node:not([data-offscreen]) { pointer-events: none; }
+    [data-ready] .project-node span { opacity: 0; }
+    [data-ready] .project-node:is(:focus-visible, [data-hover], [data-offscreen], [aria-expanded="true"]) span { opacity: 1; }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    [data-ready] .project-node { max-width: 47vw; white-space: normal; pointer-events: auto; }
+  }
+
+  .project-node:focus-visible, .project-preview :is(a, button):focus-visible {
+    outline: 2px solid #b6dcff;
+    outline-offset: 3px;
+  }
+
+  [data-expanded] {
+    padding-block: clamp(6rem, 21svh, 13rem) 1.5rem;
+  }
+
+  [data-expanded] .projects {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.45rem;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    pointer-events: none;
+  }
+
+  [data-ready][data-expanded] .project-node {
+    position: static;
+    transform: none;
+    max-width: none;
+    min-height: 44px;
+    white-space: normal;
+    pointer-events: auto;
+    padding: 0.2rem 0.35rem;
+  }
+
+  [data-expanded] .project-node span {
+    opacity: 1;
+    color: #e9d5ff;
+    background: #160f22ed;
+    padding: 0.25rem 0.55rem;
+  }
+
+  [data-expanded] .project-node[aria-expanded="true"] span {
+    background: #342044;
+    box-shadow: inset 0 -1px #c084fc;
+  }
+
+  .project-preview {
+    position: relative;
+    z-index: 1;
+    max-width: 48rem;
+    margin-inline: auto;
+    color: #f5ebff;
+    background: #100b19f2;
+    box-shadow: 0 0 3rem #0008;
+  }
+
+  .project-preview:not([hidden]) {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: expand-preview 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [data-switching] .project-preview:not([hidden]) { animation: switch-preview 180ms ease-out both; }
+
+  .preview-body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .project-preview h2, .project-preview p, .project-preview ul, .case-study {
+    margin-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .project-preview h2 { font-size: clamp(1.6rem, 4vw, 2.65rem); }
+  .project-preview h2:focus { outline: none; }
+  .project-description { max-width: 62ch; margin-block: 0.5rem 0.85rem; line-height: 1.55; }
+  .project-preview ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; padding: 0; list-style: none; color: #d9b9f3; font-size: 0.82rem; }
+  .case-study { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-block: 0.8rem 1.35rem; padding: 0 0.75rem; border: 1px solid #9466ba; color: #eedaff; }
+  .case-study:hover { background: #301b43; color: #fff; }
+  .specialty { margin-block: 1.25rem 0.3rem; padding-right: 2.5rem; color: #d9b9f3; font-size: 0.86rem; }
+  .close-preview { position: absolute; top: 0.35rem; right: 0.35rem; min-width: 44px; min-height: 44px; cursor: pointer; font-size: 1.35rem; }
+
+  @keyframes expand-preview {
+    from { grid-template-rows: 0fr; opacity: 0; transform: translateY(0.75rem); }
+  }
+
+  @keyframes switch-preview {
+    from { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-preview:not([hidden]) { animation: none !important; }
+  }
+
+  :global([data-hero-content]:has(neural-projects[data-ready]) .hero-headline) {
+    background: radial-gradient(ellipse at center, #060912c4 0%, #06091288 54%, transparent 78%);
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  :global([data-hero-content]:has(neural-projects[data-ready]) .hero-headline h1) {
+    pointer-events: auto;
+    user-select: text;
+  }
+</style>

@@ -22,7 +22,7 @@ const {
             </a>
         </div>
 
-      <div class="p-3 md:p-4 border-r ink-rule flex items-center justify-center gap-8">
+      <div class="p-3 md:p-4 border-r ink-rule flex items-center justify-center gap-3 sm:gap-8">
         <a href="/about" class="no-underline hover:underline">About</a>
         <a href="/work"  class="no-underline hover:underline">Work</a>
         <a href="/contact" class="no-underline hover:underline">Contact</a>
@@ -161,15 +161,25 @@ const {
     })();
     </script>
     <!-- giant headline -->
-    <div class="px-6 md:px-8">
-      <div class="py-10 md:py-14">
-        <h1 class="uppercase font-[var(--font-display)] leading-[0.86] tracking-[.5px] text-[clamp(56px,10vw,172px)]">
-          {title}
-        </h1>
+    <div class="relative px-6 md:px-8" data-hero-content>
+      <div data-home-intro>
+        <div>
+          <div class="hero-headline py-10 md:py-14">
+            <h1 class="uppercase font-[var(--font-display)] leading-[0.86] tracking-[.5px] text-[clamp(56px,10vw,172px)]">
+              {title}
+            </h1>
+          </div>
+        </div>
       </div>
 
+      <slot name="after-heading" />
+
       <div class="border-t ink-rule"></div>
-      <p class="text-center py-3 md:py-4 text-sm md:text-base opacity-90">{eyebrow}</p>
+      <div data-home-intro>
+        <div>
+          <p class="text-center py-3 md:py-4 text-sm md:text-base opacity-90">{eyebrow}</p>
+        </div>
+      </div>
       <div class="border-t ink-rule"></div>
     </div>
   </div>

@@ -1,42 +1,53 @@
 ---
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
-import LetterGlitch from "../components/LetterGlitch";
+import NeuralNetwork from "../components/NeuralNetwork.astro";
 
-const eyebrow = "Analytics + AI Pipelines + Full-Stack Apps";
-const title = "AI + DATA SYSTEMS STRATEGIST";
-const location = "Building systems that think so people can breathe.";
+const eyebrow = "AI systems engineering as an art. Ethical. Holistic. Human-centered.";
+const title = "I CONNECT PEOPLE AND SYSTEMS";
 ---
 
 <Base title="Home">
-  <div class="full-bleed">
-    <Hero {eyebrow} {title} {location} />
-  </div>
+  <div data-home-explorer>
+    <Hero {eyebrow} {title}>
+      <NeuralNetwork slot="after-heading" />
+    </Hero>
 
-<!-- ABOUT BAND UNDER HERO -->
-  <section class="full-bleed py-10 md:py-14 px-6 md:px-12 lg:px-20">
-    <div class="max-w-3xl mx-auto">
-    <p class="opacity-85 text-sm md:text-base leading-relaxed">
-      I collaborate with architects, analysts, and developers to design data systems that blend technical accuracy with visual clarity. 
-      I started with Excel automations and database scripting, then moved into full-stack development with Flask, React, and PostgreSQL. 
-      Now, I build AI-powered tools that use Tesseract OCR, FAISS embeddings, and RAG frameworks to surface meaningful insights from unstructured data. </b >
-      My work bridges front-end interfaces and back-end intelligence, creating automation pipelines, dashboards, and analysis tools that feel intuitive, scalable, and grounded in real-world application.
-    </p>
+    <div class="full-bleed" data-home-intro>
+      <div>
+        <section class="py-10 md:py-14 px-6 md:px-12 lg:px-20">
+          <p class="max-w-3xl mx-auto opacity-85 text-sm md:text-base leading-relaxed">
+            I collaborate with architects, analysts, and developers to design data systems that blend technical accuracy with visual clarity.
+            I started with Excel automations and database scripting, then moved into full-stack development with Flask, React, and PostgreSQL.
+            Now, I build AI-powered tools that use Tesseract OCR, FAISS embeddings, and RAG frameworks to surface meaningful insights from unstructured data.
+            My work bridges front-end interfaces and back-end intelligence, creating automation pipelines, dashboards, and analysis tools that feel intuitive, scalable, and grounded in real-world application.
+          </p>
+        </section>
+      </div>
     </div>
-
-<!-- GLITCH BACKGROUND BAND -->
-<section class="full-bleed py-10 md:py-14 px-6 md:px-12 lg:px-20">
-<div class="overflow-hidden h-48 md:h-64 lg:h-72">
-    <LetterGlitch
-      client:load
-      glitchColors={["#5e4491", "#A476FF", "#241a38"]}
-      glitchSpeed={33}
-      centerVignette={false}
-      outerVignette={false}
-      smooth={true}
-    />
   </div>
-</section>
-
-  </section>
 </Base>
+
+<style is:global>
+  [data-home-explorer] [data-home-intro] {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: opacity 250ms ease, grid-template-rows 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-home-explorer] [data-home-intro] > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-home-explorer][data-selected-project] [data-home-intro] {
+    opacity: 0;
+    grid-template-rows: 0fr;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-home-explorer] [data-home-intro] { transition: none; }
+  }
+</style>
