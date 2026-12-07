@@ -3,6 +3,8 @@
  * No invented URLs.
  */
 
+import { jingtixUrl } from "./site";
+
 export type EcosystemItem = {
   name: string;
   note?: string;
@@ -27,6 +29,7 @@ export const ecosystemNodes: EcosystemNode[] = [
       {
         name: "JingTix",
         note: "Independent venture within the Pronoia ecosystem.",
+        href: jingtixUrl,
       },
     ],
   },

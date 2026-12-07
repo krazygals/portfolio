@@ -9,6 +9,9 @@ export const brand = {
 /** Verified Oriana Olmstead portfolio URL (README / Vercel project homepage). */
 export const orianaPortfolioUrl = "https://oriana-portfolio.vercel.app";
 
+/** Verified JingTix venture URL. */
+export const jingtixUrl = "https://jingtix.com";
+
 export const nav = [
   { href: "/", label: "PRONOIA" },
   { href: "/about", label: "ABOUT" },

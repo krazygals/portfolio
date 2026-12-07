@@ -28,4 +28,5 @@ Open http://127.0.0.1:4321
 | `/connect` | Inquiry form |
 | `/contact` | Redirect → `/connect` |
 
-Human circle links to https://oriana-portfolio.vercel.app
+- HUMAN → https://oriana-portfolio.vercel.app  
+- JingTix (Ventures) → https://jingtix.com
