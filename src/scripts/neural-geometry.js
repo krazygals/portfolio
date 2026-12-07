@@ -74,8 +74,8 @@ export function createBodies(neurons) {
         float key = max(0.0, dot(normalize(vNormal), normalize(vec3(-0.55, 0.7, 1.0))));
         float folds = smoothstep(-0.42, 0.67, vTexture);
         float mist = smoothstep(0.45, 3.0, length(vView)) * (1.0 - smoothstep(45.0, 118.0, length(vView)) * 0.90);
-        vec3 tint = mix(vec3(0.15, 0.065, 0.29), vec3(0.59, 0.39, 0.82), rim * 0.6 + key * 0.35);
-        tint += vec3(0.17, 0.09, 0.27) * folds;
+        vec3 tint = mix(vec3(0.12, 0.12, 0.12), vec3(0.78, 0.78, 0.78), rim * 0.6 + key * 0.35);
+        tint += vec3(0.18, 0.18, 0.18) * folds;
         gl_FragColor = vec4(tint * min(vLight, 2.6), clamp((0.19 + rim * 0.52 + folds * 0.16) * mist * sqrt(vLight), 0.0, 0.94));
       }
     `,
@@ -200,7 +200,7 @@ export function createBranches(neurons, edges, random, mobile) {
       void main() {
         float facing = abs(normalize(vNormal).z);
         float fog = smoothstep(0.4, 2.5, vDepth) * (1.0 - smoothstep(36.0, 175.0, vDepth));
-        vec3 color = mix(vec3(0.27, 0.14, 0.48), vec3(0.69, 0.50, 0.88), pow(facing, 1.7));
+        vec3 color = mix(vec3(0.22, 0.22, 0.22), vec3(0.82, 0.82, 0.82), pow(facing, 1.7));
         gl_FragColor = vec4(color * min(vLight, 1.85), vStrength * fog * (1.0 - smoothstep(38.0, 105.0, vDepth) * 0.62) * min(vLight, 1.1) * (0.45 + facing * 0.38));
       }
     `,
@@ -248,7 +248,7 @@ export function createLights(capacity) {
         float halo = exp(-r * r * 5.0) * (1.0 - smoothstep(0.6, 1.0, r));
         float core = exp(-r * r * 62.0);
         float depth = smoothstep(0.4, 2.5, vDepth) * (1.0 - 0.44 * smoothstep(30.0, 190.0, vDepth));
-        vec3 tint = mix(vec3(0.50, 0.24, 0.95), vec3(0.89, 0.71, 1.0), core);
+        vec3 tint = mix(vec3(0.55, 0.55, 0.55), vec3(0.95, 0.95, 0.95), core);
         gl_FragColor = vec4(tint, depth * vStyle.y * (halo * 0.32 + core * vStyle.z));
       }
     `,
