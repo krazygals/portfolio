@@ -1,0 +1,176 @@
+---
+import Base from "../layouts/Base.astro";
+import { brand } from "../data/site";
+import { ecosystemNodes } from "../data/ecosystem";
+
+/** Orbital angles (deg) for five nodes around Pronoia center. */
+const orbits = [
+  { id: "ventures", angle: -90 },
+  { id: "technology", angle: -18 },
+  { id: "creative", angle: 54 },
+  { id: "research", angle: 126 },
+  { id: "consulting", angle: 198 },
+] as const;
+
+const cx = 200;
+const cy = 200;
+const radius = 132;
+
+function pos(angle: number) {
+  const rad = (angle * Math.PI) / 180;
+  return {
+    x: cx + Math.cos(rad) * radius,
+    y: cy + Math.sin(rad) * radius,
+  };
+}
+---
+
+<Base
+  title={`Ecosystem — ${brand.name}`}
+  description="Interactive Pronoia ecosystem: ventures including JingTix, technology, creative, research, and consulting."
+>
+  <section class="full-bleed">
+    <div class="container-page pt-12 md:pt-16 pb-6">
+      <p class="mono">Ecosystem · relational map</p>
+      <h1 class="mt-4 text-[clamp(2.2rem,7vw,4.5rem)] max-w-3xl">
+        Pronoia at the center.
+      </h1>
+      <p class="mt-4 max-w-xl text-[var(--color-muted)] text-lg leading-relaxed">
+        Independent ventures, craft, and inquiry arranged as connected orbits —
+        not a hierarchy with Pronoia beneath another brand.
+      </p>
+    </div>
+  </section>
+
+  <!-- Desktop / tablet orbital map -->
+  <section class="full-bleed border-t border-[var(--color-line)] hidden md:block">
+    <div class="container-page section-pad">
+      <div class="relative mx-auto w-full max-w-[640px] aspect-square">
+        <svg viewBox="0 0 400 400" class="w-full h-full" role="img" aria-label="Pronoia ecosystem orbital map">
+          <circle cx={cx} cy={cy} r={radius} fill="none" stroke="var(--color-line)" stroke-width="0.6" stroke-dasharray="2 4" />
+          <circle cx={cx} cy={cy} r="48" fill="none" stroke="var(--color-line)" stroke-width="0.5" />
+          <circle cx={cx} cy={cy} r="78" fill="none" stroke="var(--color-line)" stroke-width="0.4" />
+
+          {orbits.map((o) => {
+            const p = pos(o.angle);
+            return (
+              <line
+                x1={cx}
+                y1={cy}
+                x2={p.x}
+                y2={p.y}
+                stroke="var(--color-line)"
+                stroke-width="0.7"
+              />
+            );
+          })}
+
+          <a href="#pronoia-core" class="eco-core">
+            <circle cx={cx} cy={cy} r="28" fill="#101010" stroke="#E5E0D4" stroke-width="1.1" />
+            <text
+              x={cx}
+              y={cy + 3}
+              text-anchor="middle"
+              fill="#E5E0D4"
+              font-size="7"
+              font-family="IBM Plex Mono, monospace"
+              letter-spacing="1.2"
+            >
+              PRONOIA
+            </text>
+          </a>
+
+          {orbits.map((o) => {
+            const p = pos(o.angle);
+            const node = ecosystemNodes.find((n) => n.id === o.id)!;
+            return (
+              <a href={`#${node.id}`} class="eco-node">
+                <circle cx={p.x} cy={p.y} r="22" fill="#101010" stroke="#E5E0D4" stroke-width="1" />
+                <text
+                  x={p.x}
+                  y={p.y + 3}
+                  text-anchor="middle"
+                  fill="#E5E0D4"
+                  font-size="5.5"
+                  font-family="IBM Plex Mono, monospace"
+                  letter-spacing="0.8"
+                >
+                  {node.label.toUpperCase().slice(0, 10)}
+                </text>
+              </a>
+            );
+          })}
+
+          <text x="16" y="24" fill="#8A8680" font-size="6" font-family="IBM Plex Mono, monospace">
+            FIG. 02 · ORBITAL RELATIONS
+          </text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Readable list (all breakpoints; primary on mobile) -->
+  <section class="full-bleed border-t border-[var(--color-line)]" id="pronoia-core">
+    <div class="container-page section-pad space-y-0 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+      {ecosystemNodes.map((node) => (
+        <article id={node.id} class="py-10 md:py-12 scroll-mt-24">
+          <div class="grid md:grid-cols-[8rem_1fr] gap-4 md:gap-10">
+            <p class="mono text-[var(--color-cobalt)]">{node.annotation}</p>
+            <div>
+              <h2 class="text-3xl md:text-4xl">{node.label}</h2>
+              <p class="mt-3 text-[var(--color-muted)] max-w-2xl leading-relaxed">
+                {node.description}
+              </p>
+              <ul class="mt-6 space-y-4 list-none m-0 p-0">
+                {node.items.map((item) => (
+                  <li class="border-l border-[var(--color-line)] pl-4">
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        class="text-lg no-underline hover:text-[var(--color-cobalt)]"
+                        target={item.href.startsWith("http") ? "_blank" : undefined}
+                        rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      >
+                        {item.name}
+                      </a>
+                    ) : (
+                      <p class="text-lg text-[var(--color-fg)]">{item.name}</p>
+                    )}
+                    {item.note && (
+                      <p class="mt-1 text-sm text-[var(--color-muted)]">{item.note}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="full-bleed">
+    <div class="container-page py-12 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+      <p class="mono">Inquiry channel</p>
+      <a href="/connect" class="btn btn-fill">Connect</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .eco-node circle,
+  .eco-core circle {
+    transition: stroke 160ms ease, stroke-width 160ms ease;
+  }
+  .eco-node:hover circle,
+  .eco-node:focus-visible circle,
+  .eco-core:hover circle,
+  .eco-core:focus-visible circle {
+    stroke: #3a5f8a;
+    stroke-width: 1.5;
+  }
+  .eco-node:focus-visible,
+  .eco-core:focus-visible {
+    outline: none;
+  }
+</style>

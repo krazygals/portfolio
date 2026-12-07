@@ -1,87 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
-import Hero from "../components/Hero.astro";
-
-const offerings = [
-  {
-    title: "Product & web systems",
-    body: "Design and ship clear interfaces, marketing sites, and internal tools that feel intentional — not templated.",
-  },
-  {
-    title: "Data & automation",
-    body: "Pipelines, dashboards, and AI-assisted workflows that reduce busywork and surface decisions faster.",
-  },
-  {
-    title: "Brand engineering",
-    body: "Translate Jingtix-level brand thinking into digital experiences that hold up across channels.",
-  },
-];
+import Awakening from "../components/Awakening";
+import { brand } from "../data/site";
 ---
 
-<Base title="Pronoia — Freelance LLC under Jingtix">
-  <Hero />
-
-  <section class="full-bleed border-t border-[var(--color-line)]">
-    <div class="container-page section-pad">
-      <div class="grid md:grid-cols-[0.9fr_1.1fr] gap-10 md:gap-16 items-start">
-        <div>
-          <p class="eyebrow">The relationship</p>
-          <h2 class="mt-3 text-3xl md:text-5xl max-w-md">
-            Pronoia works. Jingtix holds the house.
-          </h2>
-        </div>
-        <div class="space-y-5 text-[var(--color-ink-soft)] text-base md:text-lg leading-relaxed">
-          <p>
-            Pronoia is the freelance LLC — the operating entity for client work,
-            contracts, and delivery. It sits under
-            <strong class="text-[var(--color-ink)] font-semibold">Jingtix</strong>,
-            the parent company and brand established in 2026.
-          </p>
-          <p>
-            One composition, two layers: Pronoia for the craft you hire;
-            Jingtix for the long-horizon brand that owns the vision.
-          </p>
-          <a href="/about" class="inline-flex items-center gap-2 font-semibold text-[var(--color-ink)] no-underline hover:text-[var(--color-brand)]">
-            Read the brand story <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="full-bleed border-t border-[var(--color-line)] bg-[color-mix(in_srgb,white_45%,transparent)]">
-    <div class="container-page section-pad">
-      <p class="eyebrow">What Pronoia delivers</p>
-      <h2 class="mt-3 text-3xl md:text-5xl max-w-2xl">
-        Freelance work with house-brand standards.
-      </h2>
-
-      <ul class="mt-12 space-y-0 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
-        {offerings.map((item, i) => (
-          <li class="grid md:grid-cols-[4rem_1fr_1.2fr] gap-4 md:gap-8 py-8 md:py-10 items-start">
-            <span class="eyebrow text-[var(--color-brand)]">0{i + 1}</span>
-            <h3 class="text-xl md:text-2xl font-bold tracking-tight">{item.title}</h3>
-            <p class="text-[var(--color-ink-soft)] leading-relaxed">{item.body}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div class="mt-10">
-        <a href="/services" class="btn btn-ghost">Explore services</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="full-bleed border-t border-[var(--color-line)]">
-    <div class="container-page section-pad text-center">
-      <p class="eyebrow">Ready when you are</p>
-      <h2 class="mt-4 text-3xl md:text-5xl max-w-2xl mx-auto">
-        Bring the brief. Pronoia will build under the Jingtix standard.
-      </h2>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="/contact" class="btn btn-primary">Start a project</a>
-        <a href="/about" class="btn btn-ghost">About Pronoia</a>
-      </div>
-    </div>
+<Base
+  title={`${brand.name} — ${brand.heroStatement}`}
+  description={`${brand.heroStatement} ${brand.tagline}`}
+  bare={false}
+>
+  <section class="full-bleed">
+    <Awakening
+      client:load
+      statement={brand.heroStatement}
+      triad={brand.triad}
+    />
   </section>
 </Base>

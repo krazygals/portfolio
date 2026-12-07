@@ -2,10 +2,12 @@
 import "../index.css";
 import SiteNav from "../components/SiteNav.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { brand } from "../data/site";
 
 const {
-  title = "Pronoia — Freelance LLC under Jingtix",
-  description = "Pronoia is the freelance LLC of Jingtix, a 2026 brand house for systems, product, and digital craft.",
+  title = `${brand.name} — ${brand.tagline}`,
+  description = "Pronoia — human systems, digital futures. An umbrella for ventures, consulting, creative work, and research including JingTix.",
+  bare = false,
 } = Astro.props;
 ---
 
@@ -14,21 +16,21 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#e7eef3" />
+    <meta name="theme-color" content="#101010" />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
       rel="stylesheet"
     />
   </head>
 
   <body class="min-h-screen">
-    <SiteNav />
+    {bare ? null : <SiteNav />}
     <main>
       <slot />
     </main>
-    <SiteFooter />
+    {bare ? null : <SiteFooter />}
   </body>
 </html>

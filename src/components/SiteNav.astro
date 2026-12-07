@@ -1,35 +1,32 @@
 ---
+import { nav } from "../data/site";
+
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const links = [
-  { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
-  { href: "/contact", label: "Contact" },
-];
 ---
 
-<header class="full-bleed">
-  <div class="container-page flex items-center justify-between gap-3 py-4 sm:py-5 md:py-6">
-    <a href="/" class="brand-mark text-lg sm:text-xl md:text-2xl tracking-tight no-underline hover:text-[var(--color-brand)] shrink-0">
-      Pronoia
-    </a>
-
-    <nav class="flex items-center gap-3 sm:gap-6 md:gap-7 text-sm font-medium text-[var(--color-ink-soft)]" aria-label="Primary">
-      {links.map((link) => (
-        <a
-          href={link.href}
-          class:list={[
-            "no-underline hover:text-[var(--color-ink)] whitespace-nowrap",
-            path === link.href ? "text-[var(--color-ink)]" : "",
-            link.href === "/contact" ? "hidden md:inline" : "",
-          ]}
-        >
-          {link.label}
-        </a>
-      ))}
-      <a href="/contact" class="btn btn-primary text-sm py-2 px-3 sm:py-2.5 sm:px-4 whitespace-nowrap shrink-0">
-        <span class="sm:hidden">Contact</span>
-        <span class="hidden sm:inline">Start a project</span>
-      </a>
-    </nav>
-  </div>
+<header class="full-bleed border-b border-[var(--color-line)]">
+  <nav
+    class="container-page flex items-center justify-between gap-4 py-4 md:py-5"
+    aria-label="Primary"
+  >
+    <ul class="flex items-center gap-6 md:gap-10 list-none m-0 p-0 w-full justify-between sm:justify-start">
+      {nav.map((item) => {
+        const active = path === item.href || (item.href !== "/" && path.startsWith(item.href));
+        return (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                "mono no-underline hover:text-[var(--color-fg)]",
+                active ? "text-[var(--color-fg)]" : "text-[var(--color-muted)]",
+              ]}
+              aria-current={active ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
 </header>

@@ -1,89 +1,88 @@
 ---
 import Base from "../layouts/Base.astro";
+import { brand } from "../data/site";
 ---
 
 <Base
-  title="About — Pronoia & Jingtix"
-  description="Pronoia is the freelance LLC under Jingtix, the parent brand founded in 2026."
+  title={`About — ${brand.name}`}
+  description="Pronoia is the umbrella brand for independent ventures, freelance technology consulting, creative projects, and interdisciplinary experimentation, including JingTix."
 >
   <section class="full-bleed">
-    <div class="container-page pt-10 md:pt-16 pb-6">
-      <p class="eyebrow reveal">About the house</p>
-      <h1 class="brand-mark reveal reveal-delay-1 mt-4 text-[clamp(3rem,10vw,7rem)] leading-[0.88]">
-        Pronoia
+    <div class="container-page pt-12 md:pt-16 pb-8">
+      <p class="mono">About · umbrella brand</p>
+      <h1 class="mt-4 text-[clamp(2.4rem,8vw,5rem)] max-w-3xl">
+        {brand.name}
       </h1>
-      <p class="reveal reveal-delay-2 mt-5 max-w-2xl text-xl md:text-2xl font-medium tracking-tight">
-        The freelance LLC linked to Jingtix — a parent brand built for 2026 and beyond.
+      <p class="mt-4 text-xl md:text-2xl italic text-[var(--color-muted)] max-w-2xl">
+        {brand.tagline}
       </p>
     </div>
   </section>
 
   <section class="full-bleed border-t border-[var(--color-line)]">
-    <div class="container-page section-pad grid md:grid-cols-2 gap-12 md:gap-20">
+    <div class="container-page section-pad grid md:grid-cols-[0.9fr_1.2fr] gap-10 md:gap-16">
       <div>
-        <p class="eyebrow">Pronoia</p>
-        <h2 class="mt-3 text-3xl md:text-4xl">Optimistic systems. Clear delivery.</h2>
-        <p class="mt-5 text-[var(--color-ink-soft)] leading-relaxed">
-          Pronoia means the sense that things are conspiring in your favor.
-          As a freelance LLC, that belief shows up as sharp scoping, honest
-          timelines, and craft that makes complex work feel inevitable —
-          websites, product interfaces, data systems, and automation.
-        </p>
+        <p class="mono">Position</p>
+        <h2 class="mt-3 text-3xl md:text-4xl max-w-sm">
+          The intelligence between things.
+        </h2>
       </div>
-
-      <div>
-        <p class="eyebrow">Jingtix</p>
-        <h2 class="mt-3 text-3xl md:text-4xl">Parent company. Brand of record.</h2>
-        <p class="mt-5 text-[var(--color-ink-soft)] leading-relaxed">
-          Jingtix is the parent company and brand established in 2026.
-          Pronoia operates under that house — so freelance engagement carries
-          the clarity, continuity, and long-view standards of the Jingtix brand
-          while staying agile as an LLC.
+      <div class="space-y-5 text-[1.05rem] text-[var(--color-muted)] leading-relaxed">
+        <p class="text-[var(--color-fg)]">
+          Pronoia is the umbrella brand for independent ventures, freelance
+          technology consulting, creative projects, and interdisciplinary
+          experimentation — including JingTix.
         </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="full-bleed border-t border-[var(--color-line)] bg-[color-mix(in_srgb,white_40%,transparent)]">
-    <div class="container-page section-pad">
-      <p class="eyebrow">Structure</p>
-      <h2 class="mt-3 text-3xl md:text-4xl max-w-xl">How the brands fit together</h2>
-
-      <div class="mt-12 grid md:grid-cols-3 gap-8 md:gap-6">
-        <div class="md:border-r md:border-[var(--color-line)] md:pr-8">
-          <p class="text-sm font-semibold tracking-[0.14em] uppercase text-[var(--color-brand)]">01</p>
-          <h3 class="mt-3 text-xl font-bold">Jingtix</h3>
-          <p class="mt-3 text-sm text-[var(--color-ink-soft)] leading-relaxed">
-            Parent company and brand platform — vision, identity, and the 2026 house mark.
-          </p>
-        </div>
-        <div class="md:border-r md:border-[var(--color-line)] md:pr-8">
-          <p class="text-sm font-semibold tracking-[0.14em] uppercase text-[var(--color-brand)]">02</p>
-          <h3 class="mt-3 text-xl font-bold">Pronoia LLC</h3>
-          <p class="mt-3 text-sm text-[var(--color-ink-soft)] leading-relaxed">
-            Freelance operating company — contracts, delivery, and client partnership.
-          </p>
-        </div>
-        <div>
-          <p class="text-sm font-semibold tracking-[0.14em] uppercase text-[var(--color-brand)]">03</p>
-          <h3 class="mt-3 text-xl font-bold">Your project</h3>
-          <p class="mt-3 text-sm text-[var(--color-ink-soft)] leading-relaxed">
-            Scoped engagement executed by Pronoia, held to Jingtix brand standards.
-          </p>
-        </div>
+        <p>
+          It sits at the intersection of human systems, technological
+          innovation, and culture: a hybrid of research archive, interactive
+          digital exhibition, and professional consultancy.
+        </p>
+        <p>
+          Creative direction draws from cybernetic theology, techno-Buddhism,
+          divine machinery, computational organicism, and experimental editorial
+          design — with lineage to Nam June Paik, Ryoji Ikeda, Toshio Iwai,
+          Buckminster Fuller, and Hildegard von Bingen.
+        </p>
       </div>
     </div>
   </section>
 
   <section class="full-bleed border-t border-[var(--color-line)]">
-    <div class="container-page section-pad flex flex-col md:flex-row md:items-center justify-between gap-8">
-      <div>
-        <h2 class="text-3xl md:text-4xl max-w-lg">Work with the LLC. Trust the house brand.</h2>
-        <p class="mt-4 text-[var(--color-ink-soft)] max-w-md">
-          Tell us what you need built — Pronoia will take it from brief to launch.
-        </p>
-      </div>
-      <a href="/contact" class="btn btn-primary self-start">Contact Pronoia</a>
+    <div class="container-page section-pad">
+      <p class="mono">Triad</p>
+      <ul class="mt-8 grid md:grid-cols-3 gap-8 md:gap-6 list-none m-0 p-0">
+        <li class="border-t border-[var(--color-line)] pt-5">
+          <p class="mono text-[var(--color-cobalt)]">01</p>
+          <h3 class="mt-3 text-2xl">Human</h3>
+          <p class="mt-3 text-[var(--color-muted)] leading-relaxed">
+            Psychology, lived experience, behavior, and connection.
+          </p>
+        </li>
+        <li class="border-t border-[var(--color-line)] pt-5">
+          <p class="mono text-[var(--color-cobalt)]">02</p>
+          <h3 class="mt-3 text-2xl">Technology</h3>
+          <p class="mt-3 text-[var(--color-muted)] leading-relaxed">
+            Engineering, intelligence, infrastructure, and innovation.
+          </p>
+        </li>
+        <li class="border-t border-[var(--color-line)] pt-5">
+          <p class="mono text-[var(--color-cobalt)]">03</p>
+          <h3 class="mt-3 text-2xl">Culture</h3>
+          <p class="mt-3 text-[var(--color-muted)] leading-relaxed">
+            Art, globalization, collective identity, and expression.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="full-bleed border-t border-[var(--color-line)]">
+    <div class="container-page section-pad flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <p class="text-xl md:text-2xl italic max-w-lg">
+        Explore the relational map of ventures, craft, and inquiry.
+      </p>
+      <a href="/ecosystem" class="btn btn-fill self-start">Enter ecosystem</a>
     </div>
   </section>
 </Base>
