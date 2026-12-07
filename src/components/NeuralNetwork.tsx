@@ -570,7 +570,8 @@ export default function NeuralNetwork() {
         <div className="flex items-center justify-between gap-4">
           <a
             href="/"
-            className="pointer-events-auto font-semibold tracking-[0.2em] text-[var(--color-ink)] no-underline"
+            className="pointer-events-auto font-[BodyFont,sans-serif] text-sm font-semibold tracking-[0.28em] text-[var(--color-ink)] no-underline md:text-base"
+            aria-label="Oriana Olmstead home"
           >
             OO
           </a>
