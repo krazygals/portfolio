@@ -8,7 +8,7 @@ type LetterGlitchProps = {
   smooth?: boolean;
 };
 
-const brandNeons = ["#a78bfa", "#8b5cf6", "#7c3aed"];
+const brandNeons = ["#f5f5f5", "#d4d4d4", "#a3a3a3"];
 
 const LetterGlitch = ({
   glitchColors = brandNeons,

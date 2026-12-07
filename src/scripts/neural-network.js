@@ -13,7 +13,7 @@ const MICRO_ENTRY = 13;
 export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#0a0713");
+  scene.background = new THREE.Color("#050505");
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 260);
   camera.position.copy(NOVA_CENTER).add(new THREE.Vector3(0, 0, ENTRY_DISTANCE));
 

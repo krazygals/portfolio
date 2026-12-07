@@ -29,7 +29,7 @@ export function createParticleFibers(graph, mobile) {
       varying float vOpacity, vDepth;
       void main() {
         float fade = smoothstep(0.35, 3.0, vDepth) * (1.0 - smoothstep(38.0, 190.0, vDepth) * 0.51);
-        gl_FragColor = vec4(0.72, 0.48, 0.98, vOpacity * fade);
+        gl_FragColor = vec4(0.78, 0.78, 0.78, vOpacity * fade);
       }
     `,
   });
