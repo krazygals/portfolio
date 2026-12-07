@@ -45,10 +45,22 @@ export function createBodies(neurons) {
   geometry.setAttribute("aLight", lights);
   geometry.setAttribute("aPhase", new THREE.InstancedBufferAttribute(Float32Array.from(neurons, (node) => node.phase), 1));
 
+  const uniforms = {
+    uPointerOrigin: { value: new THREE.Vector3() },
+    uPointerDir: { value: new THREE.Vector3(0, 0, -1) },
+    uForceRadius: { value: 0 },
+    uForceStrength: { value: 0 },
+    uBrush: { value: 0 },
+  };
   const material = new THREE.ShaderMaterial({
+    uniforms,
     transparent: true,
     depthWrite: false,
     vertexShader: `
+      uniform vec3 uPointerOrigin;
+      uniform vec3 uPointerDir;
+      uniform float uForceRadius;
+      uniform float uBrush;
       attribute float aLight, aPhase;
       varying vec3 vNormal, vView;
       varying float vLight, vTexture;
@@ -57,10 +69,17 @@ export function createBodies(neurons) {
         float ridge = sin(p.x * 7.0 + p.z * 5.0 + aPhase) * cos(p.y * 6.0 - p.z * 3.0);
         float lobes = sin(p.x * 4.0 + aPhase) * cos(p.z * 4.0 + p.y * 3.0);
         p *= (1.0 + ridge * 0.12 + lobes * 0.18) * vec3(1.24, 0.86, 1.0);
+        vec4 world = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float along = dot(world.xyz - uPointerOrigin, uPointerDir);
+        vec3 closest = uPointerOrigin + uPointerDir * along;
+        float distance = length(world.xyz - closest);
+        float soft = uBrush * uForceRadius > 0.0
+          ? pow(1.0 - smoothstep(0.0, uForceRadius, distance), 2.0)
+          : 0.0;
         vec4 viewPosition = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
         vNormal = normalize(normalMatrix * mat3(instanceMatrix) * normal);
         vView = -viewPosition.xyz;
-        vLight = aLight;
+        vLight = aLight * (1.0 + soft * 0.85);
         vTexture = ridge * 0.5 + lobes * 0.5;
         gl_Position = projectionMatrix * viewPosition;
       }
@@ -85,7 +104,16 @@ export function createBodies(neurons) {
   mesh.frustumCulled = false;
   mesh.renderOrder = 1;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  return { mesh, lights };
+
+  function setPointer(origin, direction, radius, strength, brush) {
+    uniforms.uPointerOrigin.value.copy(origin);
+    uniforms.uPointerDir.value.copy(direction);
+    uniforms.uForceRadius.value = radius;
+    uniforms.uForceStrength.value = strength;
+    uniforms.uBrush.value = brush;
+  }
+
+  return { mesh, lights, setPointer };
 }
 
 export function createBranches(neurons, edges, random, mobile) {
@@ -173,41 +201,71 @@ export function createBranches(neurons, edges, random, mobile) {
   geometry.setAttribute("aStrength", new THREE.Float32BufferAttribute(strength, 1));
   geometry.setIndex(indices);
 
+  const uniforms = {
+    uNodes: { value: offsets },
+    uPointerOrigin: { value: new THREE.Vector3() },
+    uPointerDir: { value: new THREE.Vector3(0, 0, -1) },
+    uForceRadius: { value: 0 },
+    uForceStrength: { value: 0 },
+    uBrush: { value: 0 },
+  };
   const material = new THREE.ShaderMaterial({
-    uniforms: { uNodes: { value: offsets } },
+    uniforms,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
     vertexShader: `
       uniform vec4 uNodes[${neurons.length}];
+      uniform vec3 uPointerOrigin;
+      uniform vec3 uPointerDir;
+      uniform float uForceRadius;
+      uniform float uBrush;
       attribute vec2 aEnds;
       attribute float aAlong, aStrength;
-      varying float vLight, vStrength, vDepth;
+      varying float vLight, vStrength, vDepth, vBrush;
       varying vec3 vNormal;
       void main() {
         vec4 node = mix(uNodes[int(aEnds.x)], uNodes[int(aEnds.y)], aAlong);
-        vec4 view = modelViewMatrix * vec4(position + node.xyz, 1.0);
-        vLight = node.w;
+        vec3 world = position + node.xyz;
+        float along = dot(world - uPointerOrigin, uPointerDir);
+        vec3 closest = uPointerOrigin + uPointerDir * along;
+        float distance = length(world - closest);
+        float soft = uBrush * uForceRadius > 0.0
+          ? pow(1.0 - smoothstep(0.0, uForceRadius, distance), 2.0)
+          : 0.0;
+        vec4 view = modelViewMatrix * vec4(world, 1.0);
+        vLight = node.w * (1.0 + soft * 0.65);
         vNormal = normalize(normalMatrix * normal);
         vStrength = aStrength;
         vDepth = -view.z;
+        vBrush = soft;
         gl_Position = projectionMatrix * view;
       }
     `,
     fragmentShader: `
-      varying float vLight, vStrength, vDepth;
+      varying float vLight, vStrength, vDepth, vBrush;
       varying vec3 vNormal;
       void main() {
         float facing = abs(normalize(vNormal).z);
         float fog = smoothstep(0.4, 2.5, vDepth) * (1.0 - smoothstep(36.0, 175.0, vDepth));
         vec3 color = mix(vec3(0.22, 0.22, 0.22), vec3(0.82, 0.82, 0.82), pow(facing, 1.7));
+        color *= 1.0 + vBrush * 0.45;
         gl_FragColor = vec4(color * min(vLight, 1.85), vStrength * fog * (1.0 - smoothstep(38.0, 105.0, vDepth) * 0.62) * min(vLight, 1.1) * (0.45 + facing * 0.38));
       }
     `,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
-  return { mesh, offsets, edges };
+
+  function setPointer(origin, direction, radius, strength, brush) {
+    uniforms.uPointerOrigin.value.copy(origin);
+    uniforms.uPointerDir.value.copy(direction);
+    uniforms.uForceRadius.value = radius;
+    uniforms.uForceStrength.value = strength;
+    uniforms.uBrush.value = brush;
+  }
+
+  return { mesh, offsets, edges, setPointer };
 }
 
 export function createLights(capacity) {

@@ -1,4 +1,5 @@
 import { BUST_HALF_WIDTH, BUST_TOP, NOVA_CENTER } from "./neural-bust.js";
+import gsap from "gsap";
 import * as THREE from "three";
 import { createBodies, createBranches, createLights, NOVA, PROJECT_COUNT, randomGenerator } from "./neural-geometry";
 
@@ -9,6 +10,20 @@ const PULSE_CAPACITY = 512;
 const FOCUS_SECONDS = 0.8;
 const ENTRY_DISTANCE = 35;
 const MICRO_ENTRY = 13;
+
+// Particleify-inspired motion (stay inside existing bust / NOVA path).
+const POINTER_VIEW_FRACTION = 0.22;
+const FORCE_BRUSH = 0.055;
+const FORCE_REPEL = 0.12;
+const SPRING = 0.11;
+const DAMP = 0.78;
+const MAX_OFFSET = 1.65;
+const MAX_VELOCITY = 0.55;
+const NEURON_MAX_OFFSET = 0.72;
+const NEURON_MAX_VELOCITY = 0.28;
+const AUTO_YAW = 0.035;
+const AUTO_IDLE_SECONDS = 2.4;
+const AMBIENT_SCALE = 0.55;
 
 export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -26,6 +41,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   const projected = new THREE.Vector3();
   const closest = new THREE.Vector3();
   const deltaPosition = new THREE.Vector3();
+  const force = new THREE.Vector3();
   const transform = new THREE.Object3D();
   const cameraTarget = NOVA_CENTER.clone();
   const orbitCenter = NOVA_CENTER.clone();
@@ -50,6 +66,9 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   let pointerMoved = false;
   let travel = 0;
   let travelGoal = 0;
+  let lastInteract = 0;
+  let autoYawSign = 1;
+  let flightTween;
 
   let field;
   let frame = 0;
@@ -72,6 +91,93 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   let cameraFlight;
   let related = new Set();
   let pulses = [];
+
+  function noteInteract() {
+    lastInteract = time;
+  }
+
+  function forceRadiusAtDepth(depth) {
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(depth, 1);
+    return halfHeight * 2 * POINTER_VIEW_FRACTION;
+  }
+
+  function pointerForceAt(position, out, brush = true) {
+    out.set(0, 0, 0);
+    if (!hovering || dragging || selected >= 0) return 0;
+    raycaster.ray.closestPointToPoint(position, closest);
+    deltaPosition.subVectors(position, closest);
+    const distance = deltaPosition.length();
+    const depth = Math.max(0.001, closest.distanceTo(raycaster.ray.origin));
+    const radius = forceRadiusAtDepth(depth);
+    if (distance <= 0 || distance >= radius) return 0;
+    const soft = (1 - distance / radius) ** 2;
+    const strength = (brush ? FORCE_BRUSH : FORCE_REPEL) * soft;
+    out.copy(deltaPosition).multiplyScalar(strength / distance);
+    if (brush) out.y += strength * 0.35;
+    return soft;
+  }
+
+  function integrateSpring(offset, velocity, impulse, step, maxOffset, maxVelocity) {
+    velocity.addScaledVector(offset, -SPRING * step);
+    velocity.addScaledVector(impulse, step);
+    velocity.multiplyScalar(DAMP ** step).clampLength(0, maxVelocity);
+    offset.addScaledVector(velocity, step).clampLength(0, maxOffset);
+  }
+
+  function killFlight(snap) {
+    if (flightTween) {
+      flightTween.kill();
+      flightTween = undefined;
+    }
+    if (snap && cameraFlight) {
+      camera.position.copy(cameraFlight.destination);
+      cameraTarget.copy(cameraFlight.lookAt);
+    }
+    cameraFlight = undefined;
+  }
+
+  function startFlight(destination, lookAt) {
+    killFlight(false);
+    const state = {
+      px: camera.position.x,
+      py: camera.position.y,
+      pz: camera.position.z,
+      tx: cameraTarget.x,
+      ty: cameraTarget.y,
+      tz: cameraTarget.z,
+    };
+    cameraFlight = { destination, lookAt };
+    flightTween = gsap.to(state, {
+      duration: FOCUS_SECONDS,
+      ease: "power2.inOut",
+      px: destination.x,
+      py: destination.y,
+      pz: destination.z,
+      tx: lookAt.x,
+      ty: lookAt.y,
+      tz: lookAt.z,
+      onUpdate() {
+        camera.position.set(state.px, state.py, state.pz);
+        cameraTarget.set(state.tx, state.ty, state.tz);
+        requestFrame();
+      },
+      onComplete() {
+        cameraFlight = undefined;
+        flightTween = undefined;
+        syncOrbit();
+        if (selected < 0) previousView = undefined;
+        requestFrame();
+      },
+    });
+  }
+
+  function syncPointerUniforms(radius, strength, brush) {
+    if (!field) return;
+    const { origin, direction } = raycaster.ray;
+    field.bodies.setPointer(origin, direction, radius, strength, brush);
+    field.branches.setPointer(origin, direction, radius, strength, brush);
+    field.fibers.setPointer(origin, direction, radius, strength, brush, time);
+  }
 
   function buildField() {
     disposeField();
@@ -200,16 +306,13 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
 
   function updateCamera(dt) {
     if (cameraFlight) {
-      const ratio = THREE.MathUtils.clamp((time - cameraFlight.start) / FOCUS_SECONDS, 0, 1);
-      const eased = ratio * ratio * (3 - 2 * ratio);
-      camera.position.lerpVectors(cameraFlight.position, cameraFlight.destination, eased);
-      cameraTarget.lerpVectors(cameraFlight.target, cameraFlight.lookAt, eased);
-      if (ratio === 1) {
-        cameraFlight = undefined;
-        syncOrbit();
-        if (selected < 0) previousView = undefined;
-      }
+      // GSAP owns position/target during focus flights.
     } else if (!reducedMotion.matches) {
+      if (!dragging && selected < 0 && !hovering && time - lastInteract > AUTO_IDLE_SECONDS) {
+        const next = orbitGoal.theta + autoYawSign * AUTO_YAW * dt;
+        if (next > 0.7 || next < -0.7) autoYawSign *= -1;
+        orbitGoal.theta = THREE.MathUtils.clamp(next, -0.7, 0.7);
+      }
       const damping = 1 - 0.94 ** (dt * 60);
       orbit.theta = THREE.MathUtils.lerp(orbit.theta, orbitGoal.theta, damping);
       orbit.phi = THREE.MathUtils.lerp(orbit.phi, orbitGoal.phi, damping);
@@ -250,32 +353,36 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     const { neurons, bodies, branches, particles, fibers, lights } = field;
     const staticMode = reducedMotion.matches;
     const easing = staticMode ? 1 : 1 - Math.exp(-9 * dt);
+    const step = Math.min(dt * 60, 2);
+    const brushActive = hovering && !dragging && selected < 0 && !staticMode;
+    const sampleDepth = orbit.radius;
+    const activeRadius = brushActive ? forceRadiusAtDepth(sampleDepth) : 0;
+    const activeStrength = brushActive ? FORCE_BRUSH : 0;
+    syncPointerUniforms(activeRadius, activeStrength, brushActive ? 1 : 0);
+
     let lightIndex = 0;
     neurons.forEach((node, index) => {
       const phase = time * Math.PI * 2 / node.period + node.phase;
       const isNova = index === NOVA;
-      deltaPosition.set(0, 0, 0);
-      if (!isNova && !staticMode && hovering && !dragging && selected < 0) {
-        raycaster.ray.closestPointToPoint(node.center, closest);
-        const distance = closest.distanceTo(node.center);
-        if (distance < 5) deltaPosition.subVectors(closest, node.center).clampLength(0, 0.6).multiplyScalar(1 - distance / 5);
+      force.set(0, 0, 0);
+      let brush = 0;
+      if (!isNova && brushActive) {
+        brush = pointerForceAt(node.center, force, true);
+        force.multiplyScalar(0.55);
       }
       if (staticMode) {
         node.attraction.set(0, 0, 0);
         node.velocity.set(0, 0, 0);
       } else {
-        const step = Math.min(dt * 60, 2);
-        deltaPosition.sub(node.attraction).multiplyScalar(0.065).clampLength(0, 0.09);
-        node.velocity.addScaledVector(deltaPosition, step).multiplyScalar(0.84 ** step);
-        node.attraction.addScaledVector(node.velocity, step).clampLength(0, 0.72);
+        integrateSpring(node.attraction, node.velocity, force, step, NEURON_MAX_OFFSET, NEURON_MAX_VELOCITY);
       }
       node.position.copy(node.center).add(node.attraction);
       if (!isNova && !staticMode) {
-        node.position.x += Math.sin(phase * 0.57) * 0.095;
-        node.position.y += Math.cos(phase * 0.62) * 0.09;
-        node.position.z += Math.sin(phase * 0.49) * 0.06;
+        node.position.x += Math.sin(phase * 0.57) * 0.095 * AMBIENT_SCALE;
+        node.position.y += Math.cos(phase * 0.62) * 0.09 * AMBIENT_SCALE;
+        node.position.z += Math.sin(phase * 0.49) * 0.06 * AMBIENT_SCALE;
       }
-      node.hover = THREE.MathUtils.lerp(node.hover, index === activeHover ? 2.5 : 1, easing);
+      node.hover = THREE.MathUtils.lerp(node.hover, index === activeHover ? 2.5 : 1 + brush * 0.85, easing);
       const dim = selected < 0 || related.has(index) ? 1 : 0.35;
       node.light = THREE.MathUtils.lerp(node.light, dim, easing);
       const age = time - node.lastFire;
@@ -296,8 +403,6 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     bodies.mesh.instanceMatrix.needsUpdate = true;
     bodies.lights.needsUpdate = true;
 
-    const step = Math.min(dt * 60, 2);
-    const particleDamping = 0.92 ** step;
     const probe = pointerMoved && activeHover < 0 && time - lastPointerFire >= 0.18;
     pointerMoved = false;
     let closestRelay;
@@ -307,34 +412,35 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
         particle.offset.set(0, 0, 0);
         particle.velocity.set(0, 0, 0);
       } else {
-        // Carry the original particle field's spring and pointer repulsion into world space.
-        particle.velocity.addScaledVector(particle.offset, -0.025 * step);
-        if (hovering && !dragging && selected < 0) {
-          raycaster.ray.closestPointToPoint(particle.position, closest);
-          deltaPosition.subVectors(particle.position, closest);
-          const distance = deltaPosition.length();
-          if (probe && distance < closestRelayDistance &&
+        const brush = pointerForceAt(particle.position, force, true);
+        if (probe) {
+          const distance = Math.sqrt(raycaster.ray.distanceSqToPoint(particle.position));
+          if (distance < closestRelayDistance &&
               raycaster.ray.direction.dot(projected.subVectors(particle.position, raycaster.ray.origin)) > 0) {
             closestRelay = particle;
             closestRelayDistance = distance;
           }
-          if (distance > 0 && distance < 3.5) {
-            particle.velocity.addScaledVector(deltaPosition, 0.12 * (1 - distance / 3.5) * step / distance);
-          }
         }
-        particle.velocity.multiplyScalar(particleDamping).clampLength(0, 0.32);
-        particle.offset.addScaledVector(particle.velocity, step).clampLength(0, 2);
+        integrateSpring(particle.offset, particle.velocity, force, step, MAX_OFFSET, MAX_VELOCITY);
+        particle.brush = brush;
       }
       const drift = time * 0.52 + particle.phase;
-      const x = particle.home.x + particle.offset.x + (staticMode ? 0 : Math.sin(drift) * 0.53);
-      const y = particle.home.y + particle.offset.y + (staticMode ? 0 : Math.cos(drift * 0.82) * 0.41);
-      const z = particle.home.z + particle.offset.z + (staticMode ? 0 : Math.sin(drift * 0.7) * 0.35);
+      const x = particle.home.x + particle.offset.x + (staticMode ? 0 : Math.sin(drift) * 0.53 * AMBIENT_SCALE);
+      const y = particle.home.y + particle.offset.y + (staticMode ? 0 : Math.cos(drift * 0.82) * 0.41 * AMBIENT_SCALE);
+      const z = particle.home.z + particle.offset.z + (staticMode ? 0 : Math.sin(drift * 0.7) * 0.35 * AMBIENT_SCALE);
       particle.position.set(x, y, z);
       const charge = staticMode ? 0 : Math.max(0, 1 - (time - particle.lastFire) * 4);
       particle.activity = charge;
       const contour = 1 - 0.55 * THREE.MathUtils.smoothstep(-particle.center.y, 33, 81);
       const distant = THREE.MathUtils.smoothstep(camera.position.distanceToSquared(particle.position), 400, 12000);
-      writeLight(lightIndex++, x, y, z, particle.size * (2.1 + distant * 2.9), ((selected < 0 ? 0.86 : 0.28) + charge * 0.9) * contour, 0.93);
+      const brushBoost = staticMode ? 0 : (particle.brush ?? 0) * 0.9;
+      writeLight(
+        lightIndex++,
+        x, y, z,
+        particle.size * (2.1 + distant * 2.9),
+        ((selected < 0 ? 0.86 : 0.28) + charge * 0.9 + brushBoost) * contour,
+        0.93,
+      );
     }
     if (closestRelay) {
       fire(closestRelay.id);
@@ -445,13 +551,14 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     }
     selected = index;
     setRelated();
+    noteInteract();
     if (!reducedMotion.matches) {
       const node = field.neurons[index];
       const lookAt = (node ?? field.neurons[NOVA]).center.clone();
       const destination = node
         ? camera.position.clone().sub(cameraTarget).normalize().multiplyScalar(13).add(lookAt)
         : previousView.clone().add(lookAt);
-      cameraFlight = { position: camera.position.clone(), target: cameraTarget.clone(), destination, lookAt, start: time };
+      startFlight(destination, lookAt);
       if (index >= 0) fire(index, 0, undefined, true);
     }
     if (index < 0 && reducedMotion.matches) previousView = undefined;
@@ -471,10 +578,9 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
         camera.position.copy(previousView).add(cameraTarget);
         if (selected < 0) previousView = undefined;
       } else if (cameraFlight) {
-        camera.position.copy(cameraFlight.destination);
-        cameraTarget.copy(cameraFlight.lookAt);
+        killFlight(true);
       }
-      cameraFlight = undefined;
+      killFlight(false);
       syncOrbit();
     }
     resetFrame();
@@ -495,6 +601,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     move(x, y) {
       setPointer(x, y);
       pointerMoved = true;
+      noteInteract();
       if (!dragging && selected < 0) parallaxGoal.copy(pointer).clampLength(0, 1).multiplyScalar(1.5);
       requestFrame();
     },
@@ -514,14 +621,17 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     },
     setDragging(active) {
       dragging = active;
+      if (active) noteInteract();
     },
     rotate(dx, dy) {
       if (reducedMotion.matches || cameraFlight) return;
+      noteInteract();
       orbitGoal.theta = THREE.MathUtils.clamp(orbitGoal.theta - dx * 0.004, -0.7, 0.7);
       orbitGoal.phi = THREE.MathUtils.clamp(orbitGoal.phi - dy * 0.004, 1.0, 2.14);
     },
     zoom(factor) {
       if (reducedMotion.matches || cameraFlight) return false;
+      noteInteract();
       const current = selected >= 0 ? orbitGoal.radius : orbitGoal.radius - travelGoal * 12;
       const next = selected >= 0
         ? THREE.MathUtils.clamp(current * factor, 12, 65)
@@ -542,6 +652,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
+      killFlight(false);
       listeners.abort();
       resizeObserver.disconnect();
       disposeField();

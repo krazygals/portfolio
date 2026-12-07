@@ -12,24 +12,59 @@ export function createParticleFibers(graph, mobile) {
   opacity.setUsage(DynamicDrawUsage);
   geometry.setAttribute("position", positions);
   geometry.setAttribute("aOpacity", opacity);
+  const uniforms = {
+    uPointerOrigin: { value: new Vector3() },
+    uPointerDir: { value: new Vector3(0, 0, -1) },
+    uForceRadius: { value: 0 },
+    uForceStrength: { value: 0 },
+    uBrush: { value: 0 },
+    uTime: { value: 0 },
+  };
   const material = new ShaderMaterial({
+    uniforms,
     transparent: true,
     depthWrite: false,
     vertexShader: `
+      uniform vec3 uPointerOrigin;
+      uniform vec3 uPointerDir;
+      uniform float uForceRadius;
+      uniform float uForceStrength;
+      uniform float uBrush;
+      uniform float uTime;
       attribute float aOpacity;
-      varying float vOpacity, vDepth;
+      varying float vOpacity, vDepth, vBrush;
       void main() {
-        vec4 view = modelViewMatrix * vec4(position, 1.0);
+        vec3 world = position;
+        float along = dot(world - uPointerOrigin, uPointerDir);
+        vec3 closest = uPointerOrigin + uPointerDir * along;
+        vec3 away = world - closest;
+        float distance = length(away);
+        float soft = uBrush * uForceRadius > 0.0
+          ? (1.0 - smoothstep(0.0, uForceRadius, distance))
+          : 0.0;
+        soft *= soft;
+        if (distance > 0.0001) {
+          world += normalize(away) * soft * uForceStrength * 18.0;
+          world.y += soft * uForceStrength * 8.0;
+        }
+        world += vec3(
+          sin(uTime * 0.52 + world.y * 0.08) * 0.12,
+          cos(uTime * 0.43 + world.x * 0.07) * 0.09,
+          sin(uTime * 0.37 + world.z * 0.06) * 0.08
+        ) * (1.0 - soft * 0.35);
+        vec4 view = modelViewMatrix * vec4(world, 1.0);
         vDepth = -view.z;
         vOpacity = aOpacity;
+        vBrush = soft;
         gl_Position = projectionMatrix * view;
       }
     `,
     fragmentShader: `
-      varying float vOpacity, vDepth;
+      varying float vOpacity, vDepth, vBrush;
       void main() {
         float fade = smoothstep(0.35, 3.0, vDepth) * (1.0 - smoothstep(38.0, 190.0, vDepth) * 0.51);
-        gl_FragColor = vec4(0.78, 0.78, 0.78, vOpacity * fade);
+        float glow = 1.0 + vBrush * 0.75;
+        gl_FragColor = vec4(vec3(0.78 * glow), vOpacity * fade * (1.0 + vBrush * 0.35));
       }
     `,
   });
@@ -92,5 +127,14 @@ export function createParticleFibers(graph, mobile) {
     opacity.needsUpdate = true;
   }
 
-  return { mesh, sample, update };
+  function setPointer(origin, direction, radius, strength, brush, time = 0) {
+    uniforms.uPointerOrigin.value.copy(origin);
+    uniforms.uPointerDir.value.copy(direction);
+    uniforms.uForceRadius.value = radius;
+    uniforms.uForceStrength.value = strength;
+    uniforms.uBrush.value = brush;
+    uniforms.uTime.value = time;
+  }
+
+  return { mesh, sample, update, setPointer };
 }
