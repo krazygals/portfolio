@@ -1,18 +1,13 @@
 {
-  "name": "pronoia",
+  "name": "my-portfolio",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.0.0",
   "type": "module",
-  "engines": {
-    "node": ">=22"
-  },
   "scripts": {
-    "setup": "bash scripts/setup-local.sh",
-    "develop": "astro dev --host 127.0.0.1 --port 4321",
-    "dev": "npm run develop",
+    "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview --host 127.0.0.1 --port 4321",
-    "start": "astro preview --host 127.0.0.1 --port 4321"
+    "preview": "astro preview",
+    "start": "astro preview"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.1",

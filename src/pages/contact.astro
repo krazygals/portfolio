@@ -1,158 +1,192 @@
 ---
 import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
 
-const contactEmail =
-  import.meta.env.PUBLIC_CONTACT_EMAIL || "hello@pronoia.llc";
-const formspreeEndpoint =
-  import.meta.env.PUBLIC_FORMSPREE_ENDPOINT ||
-  "https://formspree.io/f/myzlkpny";
+const eyebrow = "LET’S BUILD SOMETHING TOGETHER!";
+const title = "CONTACT";
+const location = "Available for freelance & collaborations.";
 ---
 
-<Base
-  title="Contact — Pronoia LLC"
-  description="Start a freelance project with Pronoia LLC, operating under the Jingtix brand."
->
-  <section class="full-bleed">
-    <div class="container-page pt-10 md:pt-16 pb-6">
-      <p class="eyebrow reveal">Contact</p>
-      <h1 class="reveal reveal-delay-1 mt-4 text-[clamp(2.6rem,8vw,5.5rem)] leading-[0.95] max-w-3xl">
-        Start a project with Pronoia.
-      </h1>
-      <p class="reveal reveal-delay-2 mt-5 max-w-xl text-lg text-[var(--color-ink-soft)]">
-        Share your timeline and goals. Pronoia LLC will respond under the
-        Jingtix house brand.
-      </p>
-    </div>
-  </section>
+<Base>
+  <!-- header -->
+  <Hero {eyebrow} {title} {location} />
 
-  <section class="full-bleed border-t border-[var(--color-line)]">
-    <div class="container-page section-pad grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20">
-      <div class="space-y-8">
-        <div>
-          <p class="eyebrow">Email</p>
-          <a
-            href={`mailto:${contactEmail}`}
-            class="mt-2 inline-block text-xl md:text-2xl font-semibold tracking-tight no-underline hover:text-[var(--color-brand)]"
-          >
-            {contactEmail}
-          </a>
+  <!-- contact section -->
+  <section class="px-6 md:px-8">
+    <div class="py-10 md:py-14">
+
+      <!-- Contact boxes -->
+      <div class="band grid gap-6 grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
+        <div class="box self-start p-4" data-react>
+          <div class="eyebrow">Email</div>
+          <div class="mt-2 break-words">
+            <a href="mailto:orianaolmstead@gmail.com" class="hover:underline">
+              orianaolmstead@gmail.com
+            </a>
+          </div>
         </div>
-        <div>
-          <p class="eyebrow">Entity</p>
-          <p class="mt-2 text-[var(--color-ink-soft)] leading-relaxed">
-            Pronoia LLC<br />
-            Operating under Jingtix · Brand 2026
-          </p>
+
+        <div class="box self-start p-4" data-react>
+          <div class="eyebrow">LinkedIn</div>
+          <div class="mt-2 break-words pr-1">
+            <a
+              href="https://www.linkedin.com/in/orianaolmstead"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline inline-block max-w-full"
+            >
+              linkedin.com<wbr>/in/orianaolmstead
+            </a>
+          </div>
         </div>
-        <div>
-          <p class="eyebrow">Best for</p>
-          <p class="mt-2 text-[var(--color-ink-soft)] leading-relaxed">
-            New sites, product UI, data automation, and technical partnerships
-            that need a sharp freelance team with house-brand discipline.
-          </p>
+
+        <div class="box self-start p-4" data-react>
+          <div class="eyebrow">GitHub</div>
+          <div class="mt-2 break-words">
+            <a
+              href="https://github.com/krazygals"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+            >
+              github.com/krazygals
+            </a>
+          </div>
         </div>
       </div>
 
-      <form
-        id="contactForm"
-        action={formspreeEndpoint}
-        method="POST"
-        class="space-y-5"
-      >
-        <div>
-          <label class="eyebrow block mb-2" for="name">Name</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            class="w-full bg-[color-mix(in_srgb,white_55%,transparent)] border border-[var(--color-line)] px-4 py-3 outline-none focus:border-[var(--color-brand)] transition-colors"
-            placeholder="Your name"
-          />
+      <div class="border-t ink-rule my-8"></div>
+
+      <!-- In-theme messaging form -->
+      <form id="contactForm" action="https://formspree.io/f/myzlkpny" method="POST" class="mt-2 max-w-2xl">
+        <div class="box p-4 space-y-4" data-react>
+          <div>
+            <label class="eyebrow block mb-2" for="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              class="w-full bg-transparent border ink-rule rounded-none px-3 py-2 outline-none focus:ring-0"
+              placeholder="Your name"
+            />
+          </div>
+
+          <div>
+            <label class="eyebrow block mb-2" for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              class="w-full bg-transparent border ink-rule rounded-none px-3 py-2 outline-none focus:ring-0"
+              placeholder="you@example.com"
+            />
+          </div>
+
+          <div>
+            <label class="eyebrow block mb-2" for="message">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              required
+              class="w-full bg-transparent border ink-rule rounded-none px-3 py-2 outline-none focus:ring-0"
+              placeholder="Tell me about your project, timeline, and budget (optional)."
+            ></textarea>
+          </div>
+
+          <!-- Honeypot -->
+          <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" />
+
+          <div class="flex items-center gap-3">
+            <button
+              id="contactSubmit"
+              type="submit"
+              class="inline-flex items-center gap-2 border ink-rule text-[color-mix(in srgb, var(--color-brand) 60%, white 40%)] hover:text-[var(--color-brand)] hover:border-[var(--color-brand)] font-semibold py-2 px-5 rounded-none bg-transparent transition-all"
+            >
+              <span class="btn-label">Send Message</span>
+              <span class="spinner hidden"></span>
+            </button>
+
+
+          </div>
+
+          <div id="formStatus" class="hidden mt-4 border ink-rule p-3 text-sm"></div>
         </div>
-
-        <div>
-          <label class="eyebrow block mb-2" for="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            class="w-full bg-[color-mix(in_srgb,white_55%,transparent)] border border-[var(--color-line)] px-4 py-3 outline-none focus:border-[var(--color-brand)] transition-colors"
-            placeholder="you@company.com"
-          />
-        </div>
-
-        <div>
-          <label class="eyebrow block mb-2" for="company">Company</label>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            class="w-full bg-[color-mix(in_srgb,white_55%,transparent)] border border-[var(--color-line)] px-4 py-3 outline-none focus:border-[var(--color-brand)] transition-colors"
-            placeholder="Optional"
-          />
-        </div>
-
-        <div>
-          <label class="eyebrow block mb-2" for="message">Project</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="6"
-            required
-            class="w-full bg-[color-mix(in_srgb,white_55%,transparent)] border border-[var(--color-line)] px-4 py-3 outline-none focus:border-[var(--color-brand)] transition-colors resize-y"
-            placeholder="What should Pronoia build? Include timeline if you have one."
-          ></textarea>
-        </div>
-
-        <input type="hidden" name="entity" value="Pronoia LLC / Jingtix" />
-        <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" />
-
-        <button id="contactSubmit" type="submit" class="btn btn-primary">
-          <span class="btn-label">Send message</span>
-        </button>
-
-        <div id="formStatus" class="hidden text-sm border border-[var(--color-line)] px-4 py-3"></div>
       </form>
+
     </div>
   </section>
 </Base>
 
+<!-- Inline script for no-redirect Formspree submission -->
 <script is:inline>
-  const form = document.getElementById("contactForm");
-  const btn = document.getElementById("contactSubmit");
-  const label = btn?.querySelector(".btn-label");
-  const statusBox = document.getElementById("formStatus");
+  const form = document.getElementById('contactForm');
+  const btn = document.getElementById('contactSubmit');
+  const label = btn?.querySelector('.btn-label');
+  const spinner = btn?.querySelector('.spinner');
+  const statusBox = document.getElementById('formStatus');
 
-  form?.addEventListener("submit", async (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!btn || !label || !statusBox) return;
 
     btn.disabled = true;
-    statusBox.classList.add("hidden");
-    label.textContent = "Sending…";
+    statusBox.classList.add('hidden');
+    label.textContent = 'Sending…';
+    spinner?.classList.remove('hidden');
 
     try {
       const data = new FormData(form);
       const res = await fetch(form.action, {
-        method: "POST",
+        method: 'POST',
         body: data,
-        headers: { Accept: "application/json" },
+        headers: { 'Accept': 'application/json' }
       });
 
-      if (!res.ok) throw new Error("Something went wrong. Please try again.");
-
-      form.reset();
-      statusBox.textContent = "Thanks — Pronoia received your message.";
-      statusBox.classList.remove("hidden");
-      label.textContent = "Sent";
+      if (res.ok) {
+        form.reset();
+        form.classList.add('sent');
+        statusBox.textContent = 'Thanks! Your message has been sent.';
+        statusBox.classList.remove('hidden');
+        label.textContent = 'Sent ✓';
+      } else {
+        throw new Error('Something went wrong. Please try again.');
+      }
     } catch (err) {
       statusBox.textContent = String(err.message || err);
-      statusBox.classList.remove("hidden");
-      label.textContent = "Try again";
+      statusBox.classList.remove('hidden');
+      label.textContent = 'Try again';
     } finally {
+      spinner?.classList.add('hidden');
       btn.disabled = false;
     }
   });
 </script>
+
+<style is:global>
+  .spinner::after {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 9999px;
+    background: var(--color-brand);
+    display: inline-block;
+    animation: pulse 0.9s infinite ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: .25; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.35); }
+  }
+
+  #contactForm.sent .box {
+    box-shadow: 0 0 0 0 rgba(168,85,247,0);
+    animation: sentGlow 900ms ease-out;
+  }
+
+  @keyframes sentGlow {
+    0%   { box-shadow: 0 0 0 0 rgba(168,85,247,0); }
+    40%  { box-shadow: 0 0 24px 0 rgba(168,85,247,0.35); }
+    100% { box-shadow: 0 0 0 0 rgba(168,85,247,0); }
+  }
+</style>
