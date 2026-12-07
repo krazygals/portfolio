@@ -17,6 +17,8 @@ const {
       /* Inline so we don't depend on external CSS for the layer */
       .fx-bg{position:fixed;inset:0;pointer-events:none;z-index:1}
       .fx-bg canvas{width:100vw;height:100vh;display:block}
+      .fx-bg--yielding{transition:opacity 1.6s ease;opacity:0.15}
+      html.neural-active .fx-bg{z-index:0}
       main, footer{position:relative;z-index:2}
     </style>
   </head>
@@ -44,6 +46,7 @@ const {
     const canvas = document.getElementById('bg-pixels');
     if (!canvas || reduce) return;
     const ctx = canvas.getContext('2d', { alpha: true });
+    const wrap = canvas.parentElement;
 
     // Viewport sizing
     let DPR = Math.max(1, devicePixelRatio || 1);
@@ -94,23 +97,51 @@ const {
     addEventListener('pointerleave', ()=>{ pointer = null; }, { passive:true });
     addEventListener('pointercancel', ()=>{ pointer = null; }, { passive:true });
 
+    // When the neural hero awakens, pull pixels toward center and fade them into neurons
+    let neuralMode = false;
+    let neuralAlpha = 1;
+    const cx = () => W * 0.5;
+    const cy = () => H * 0.42;
+    addEventListener('neural-network:awaken', () => {
+      neuralMode = true;
+      if (wrap) wrap.classList.add('fx-bg--yielding');
+    });
+    addEventListener('neural-network:sleep', () => {
+      neuralMode = false;
+      neuralAlpha = 1;
+      if (wrap) wrap.classList.remove('fx-bg--yielding');
+    });
+
     const R2 = (RADIUS * DPR) ** 2;
 
     function step(){
         ctx.clearRect(0,0,W,H);
+        if (neuralMode) neuralAlpha = Math.max(0, neuralAlpha - 0.012);
 
         for (const p of dots){
         // If the dot is offscreen beyond a margin, increase the spring so it returns
         const offX = (p.x < -OUT_MARGIN) || (p.x > W + OUT_MARGIN);
         const offY = (p.y < -OUT_MARGIN) || (p.y > H + OUT_MARGIN);
-        const k = (offX || offY) ? SPRING * OUT_BOOST : SPRING;
+        let k = (offX || offY) ? SPRING * OUT_BOOST : SPRING;
 
-        // base spring toward home
-        let ax = (p.hx - p.x) * k;
-        let ay = (p.hy - p.y) * k;
+        // base spring toward home — or toward the forming bust when neural mode is on
+        let ax, ay;
+        if (neuralMode) {
+          k = SPRING * 2.4;
+          ax = (cx() - p.x) * k;
+          ay = (cy() - p.y) * k;
+          const nx = (p.x - cx()) / Math.max(1, W * 0.22);
+          const ny = (p.y - cy()) / Math.max(1, H * 0.28);
+          ax += -nx * 0.15;
+          ay += (Math.abs(nx) * 0.08 - ny * 0.05);
+          p.s = Math.min(p.s * 1.01, 4.5 * DPR);
+        } else {
+          ax = (p.hx - p.x) * k;
+          ay = (p.hy - p.y) * k;
+        }
 
         // repel near pointer (no wrap; standard Euclidean)
-        if (pointer){
+        if (pointer && !neuralMode){
             const dx = p.x - pointer.x, dy = p.y - pointer.y;
             const r2 = dx*dx + dy*dy;
             if (r2 < R2 && r2 > 1){
@@ -135,10 +166,13 @@ const {
         p.y += p.vy;
 
         // draw
+        if (neuralAlpha <= 0.01) continue;
+        ctx.globalAlpha = neuralAlpha;
         ctx.fillStyle = p.c;
         ctx.fillRect(p.x, p.y, p.s, p.s);
         }
 
+        ctx.globalAlpha = 1;
         requestAnimationFrame(step);
     }
     requestAnimationFrame(step);

@@ -20,6 +20,7 @@ const filtered: Project[] = projects.filter(
 // Detailed list used for the FULL variant with dropdowns
 type DetailedProject = {
   id: string;
+  slug?: string;
   title: string;
   href?: string;
   year?: string;
@@ -28,11 +29,13 @@ type DetailedProject = {
   description?: string; // short summary (for collapsed card)
   desc?: string;        // long description (for expanded content)
   pdf?: string;
+  viewer?: { label: string; url: string };
 };
 
 const detailed: DetailedProject[] = [
   {
       id: "#0001",
+      slug: "project-nova",
       title: "Nova — Neural Optical Vector Assistant",
       note: "FastAPI + React + PostgreSQL • Multi-LLM Retrieval • Internal Research Platform",
       description:
@@ -51,6 +54,7 @@ const detailed: DetailedProject[] = [
 
     {
     id: "#0002",
+    slug: "project-xcellent",
     title: "Xcellent — AI-Powered Excel → Database Mapper",
     note: "React + Flask + PostgreSQL • AI Column Matching • Full-Stack Automation",
     description:
@@ -69,6 +73,7 @@ const detailed: DetailedProject[] = [
 
 {
   id: "#0003",
+  slug: "project-sql-util",
   title: "SQL-Based Utilization & Capacity Analysis Example",
   note: "MariaDB + Automation • Internal Web App Integration • Process Innovation",
   description:
@@ -81,6 +86,7 @@ These improvements cut evaluator billing hours for utilization and capacity stud
 },
   {
     id: "#0004",
+    slug: "project-excel-util",
     title: "Excel-Based Utilization & Capacity Analysis Example",
     note: "10+ projects • NMPED & PSFA standards • Excel & Adobe Illustrator",
     description:
@@ -115,7 +121,7 @@ These projects often exceed 80 pages of visualizations that inform long-term fac
   /* FULL GRID: each card is clickable and expands inline with details + PDF */
 <section class="w-full space-y-4 pb-24 md:pb-32 mb-20 md:mb-28">
     {detailed.map((p) => (
-      <details class="box group" data-react>
+      <details class="box group" data-react id={p.slug}>
         {/* CARD HEADER (clickable) */}
         <summary class="cursor-pointer list-none">
           <div class="flex items-start justify-between gap-4">
@@ -190,6 +196,21 @@ These projects often exceed 80 pages of visualizations that inform long-term fac
     ))}
   </section>
 )}
+
+<script is:inline>
+  (() => {
+    const openFromHash = () => {
+      const id = location.hash.replace(/^#/, "");
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (!(el instanceof HTMLDetailsElement)) return;
+      el.open = true;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
+  })();
+</script>
 
 <style is:global>
   /* hide default triangle on details/summary */
