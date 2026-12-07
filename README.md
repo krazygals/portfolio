@@ -1,6 +1,8 @@
 # Pronoia — Freelance LLC under Jingtix
 
-Marketing site for **Pronoia LLC**, the freelance operating company linked to **Jingtix**, the parent brand established in 2026.
+Marketing site mockup for **Pronoia LLC**, the freelance operating company linked to **Jingtix**, the parent brand established in 2026.
+
+**Branch:** `cursor/pronoia-0d8e` — local develop / preview only. Do not merge to `main` (production is the Oriana portfolio).
 
 ## Stack
 
