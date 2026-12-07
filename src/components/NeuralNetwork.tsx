@@ -173,7 +173,8 @@ export default function NeuralNetwork() {
       nodeCol[i * 3] = c.r;
       nodeCol[i * 3 + 1] = c.g;
       nodeCol[i * 3 + 2] = c.b;
-      nodeSize[i] = isNova ? 28 : isProject ? 18 : 3.5 + Math.random() * 2.5;
+      // Project neurons render as mesh spheres; points stay for the structural network.
+      nodeSize[i] = isProject ? 0.01 : 2.8 + Math.random() * 1.8;
     }
 
     nodeGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
@@ -195,7 +196,7 @@ export default function NeuralNetwork() {
         void main() {
           vColor = color;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = size * (180.0 * uScale) / max(0.001, -mv.z);
+          gl_PointSize = min(48.0 * uScale, size * (110.0 * uScale) / max(0.8, -mv.z));
           gl_Position = projectionMatrix * mv;
         }
       `,
@@ -256,26 +257,26 @@ export default function NeuralNetwork() {
     neuralProjects.forEach((_project, idx) => {
       const isNova = idx === 0;
       const glow = new THREE.Mesh(
-        new THREE.SphereGeometry(isNova ? 0.085 : 0.055, 16, 16),
+        new THREE.SphereGeometry(isNova ? 0.045 : 0.032, 16, 16),
         new THREE.MeshBasicMaterial({
-          color: isNova ? 0xf5f3ff : 0xe9d5ff,
+          color: isNova ? 0xf5f3ff : 0xd8b4fe,
           transparent: true,
-          opacity: isNova ? 0.95 : 0.8,
+          opacity: isNova ? 0.92 : 0.78,
           depthWrite: false,
         }),
       );
       const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(isNova ? 0.16 : 0.1, 16, 16),
+        new THREE.SphereGeometry(isNova ? 0.09 : 0.06, 16, 16),
         new THREE.MeshBasicMaterial({
           color: 0xa78bfa,
           transparent: true,
-          opacity: isNova ? 0.28 : 0.16,
+          opacity: isNova ? 0.22 : 0.14,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         }),
       );
       const pick = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 12, 12),
+        new THREE.SphereGeometry(0.12, 12, 12),
         new THREE.MeshBasicMaterial({ visible: false }),
       );
       const root = new THREE.Group();
@@ -502,11 +503,6 @@ export default function NeuralNetwork() {
         document.body.style.cursor = "";
         setHover(null);
       }
-
-      // Soft breathing on NOVA node size
-      const novaSize = 28 + Math.sin(elapsed * 2.4) * 4;
-      nodeSize[projectStart] = novaSize;
-      nodeGeo.attributes.size.needsUpdate = true;
 
       renderer.render(scene, camera);
     };
