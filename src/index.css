@@ -2,15 +2,15 @@
 
 /* --- THEME TOKENS (inspired by wodniack.dev) --- */
 :root {
-  /* palette */
-  --color-bg: #050505;               /* deep black background */
-  --color-ink: #c084fc;              /* electric purple text */
+  /* palette — monochrome */
+  --color-bg: #050505;               /* black background */
+  --color-ink: #f2f2f2;              /* near-white text */
   --color-ink-60: color-mix(in srgb, var(--color-ink) 60%, transparent);
-  --color-brand: #8b5cf6;            /* bright purple accent */
-  --color-brand-ink: #a78bfa;
+  --color-brand: #d4d4d4;            /* light gray accent */
+  --color-brand-ink: #a3a3a3;        /* mid gray */
 
   /* dark contrast (optional invert) */
-  --color-bg-contrast: #f6f5f3;
+  --color-bg-contrast: #f5f5f5;
   --color-ink-contrast: #0a0a0a;
 
   /* type */
@@ -357,7 +357,7 @@ a:hover .chev {
   box-shadow: 0 0 6px color-mix(in srgb, var(--color-brand) 70%, transparent);
 }
 
-/* ===== purple pixel trail ===== */
+/* ===== monochrome pixel trail ===== */
 .fx-trail-layer{
   position: fixed;
   inset: 0;
@@ -368,12 +368,12 @@ a:hover .chev {
 
 /* ===== reactive pixel "dissolve" on hover ===== */
 @keyframes glitchSteps {
-  0%   { text-shadow: 0 0 0 rgba(139,92,246,.0), 0 0 0 rgba(168,85,247,.0); }
-  20%  { text-shadow: 1px 0   0 rgba(139,92,246,.7), -1px 0 0 rgba(168,85,247,.6); }
-  40%  { text-shadow: -1px 1px 0 rgba(139,92,246,.6), 1px -1px 0 rgba(168,85,247,.5); }
-  60%  { text-shadow: 2px -1px 0 rgba(139,92,246,.7), -2px 1px 0 rgba(168,85,247,.6); }
-  80%  { text-shadow: -1px -2px 0 rgba(139,92,246,.6), 1px 2px 0 rgba(168,85,247,.5); }
-  100% { text-shadow: 0 0 0 rgba(139,92,246,.0), 0 0 0 rgba(168,85,247,.0); }
+  0%   { text-shadow: 0 0 0 rgba(255,255,255,.0), 0 0 0 rgba(160,160,160,.0); }
+  20%  { text-shadow: 1px 0   0 rgba(255,255,255,.7), -1px 0 0 rgba(160,160,160,.6); }
+  40%  { text-shadow: -1px 1px 0 rgba(255,255,255,.6), 1px -1px 0 rgba(160,160,160,.5); }
+  60%  { text-shadow: 2px -1px 0 rgba(255,255,255,.7), -2px 1px 0 rgba(160,160,160,.6); }
+  80%  { text-shadow: -1px -2px 0 rgba(255,255,255,.6), 1px 2px 0 rgba(160,160,160,.5); }
+  100% { text-shadow: 0 0 0 rgba(255,255,255,.0), 0 0 0 rgba(160,160,160,.0); }
 }
 
 /* text + borders react */

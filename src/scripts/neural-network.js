@@ -18,25 +18,25 @@ export function mountNeuralNetwork(root) {
     };
     const colorPalettes = [
         [
-            new THREE.Color(0x667eea),
-            new THREE.Color(0x764ba2),
-            new THREE.Color(0xf093fb),
-            new THREE.Color(0x9d50bb),
-            new THREE.Color(0x6e48aa)
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xe5e5e5),
+            new THREE.Color(0xd4d4d4),
+            new THREE.Color(0xa3a3a3),
+            new THREE.Color(0x737373)
         ],
         [
-            new THREE.Color(0xf857a6),
-            new THREE.Color(0xff5858),
-            new THREE.Color(0xfeca57),
-            new THREE.Color(0xff6348),
-            new THREE.Color(0xff9068)
+            new THREE.Color(0xf5f5f5),
+            new THREE.Color(0xd4d4d4),
+            new THREE.Color(0xa3a3a3),
+            new THREE.Color(0x737373),
+            new THREE.Color(0x525252)
         ],
         [
-            new THREE.Color(0x4facfe),
-            new THREE.Color(0x00f2fe),
-            new THREE.Color(0x43e97b),
-            new THREE.Color(0x38f9d7),
-            new THREE.Color(0x4484ce)
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xcfcfcf),
+            new THREE.Color(0x9a9a9a),
+            new THREE.Color(0x6b6b6b),
+            new THREE.Color(0x404040)
         ]
     ];
     const scene = new THREE.Scene();
