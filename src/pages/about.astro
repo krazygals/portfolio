@@ -1,6 +1,10 @@
 ---
+import { Image, Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
+import profile from "../assets/about/oriana-profile.jpg";
+import tile1 from "../assets/about/tile-1.jpg";
+import tile2 from "../assets/about/tile-2.jpg";
 
 const eyebrow = "A HOLISTIC PERSPECTIVE ON HUMANS AND DATA";
 const title = "Oriana Olmstead";
@@ -44,20 +48,43 @@ const location = "Coding globally from New Mexico.";
 
             <!-- floating tiles, anchored to portrait corners -->
             <div class="float-tile t1">
-
-              <img src="/images/tile-1.jpg" alt="floating tile" class="tile-img" />
+              <Image
+                src={tile1}
+                alt="floating tile"
+                width={220}
+                height={220}
+                fit="cover"
+                class="tile-img"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <div class="float-tile t2" data-home="t2">
-              <img src="/images/tile-2.jpg" alt="floating tile" class="tile-img" />
+              <Image
+                src={tile2}
+                alt="floating tile"
+                width={220}
+                height={220}
+                fit="cover"
+                class="tile-img"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
 
             <!-- main portrait (smaller) -->
             <div class="relative group mt-20">
               <div class="absolute inset-0 border ink-border rounded-2xl translate-x-[3px] translate-y-[3px] opacity-30 group-hover:translate-x-[5px] group-hover:translate-y-[5px] transition-transform duration-300"></div>
-              <img
-                src="/images/oriana-profile.jpg"
+              <Picture
+                src={profile}
+                width={640}
+                formats={["avif", "webp"]}
+                widths={[320, 640, 960]}
+                sizes="(max-width: 768px) 260px, 320px"
                 alt="Oriana Olmstead portrait"
-                class="rounded-2xl border ink-border w-[260px] md:w-[320px] relative z-10 shadow-[0_0_25px_rgba(255,255,255,0.18)]"
+                class="rounded-2xl border ink-border w-[260px] md:w-[320px] h-auto relative z-10 shadow-[0_0_25px_rgba(255,255,255,0.18)]"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
