@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# skills CLI also copies into ./agent/skills; canonical copy is .agents/skills
+/agent/skills/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
