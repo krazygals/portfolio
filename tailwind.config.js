@@ -25,6 +25,7 @@ export default {
       fontFamily: {
         display: ["HeaderFont", "ui-sans-serif", "system-ui"],
         "header-one": ["HeaderFont", "ui-sans-serif", "system-ui"],
+        subtitle: ["SubheadFont", "ui-sans-serif", "system-ui"],
         sans: ["BodyFont", "ui-sans-serif", "system-ui"],
         "body-copy": ["Manifont Grotesk", "ui-sans-serif", "system-ui"],
       },
