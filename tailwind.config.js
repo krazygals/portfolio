@@ -24,7 +24,8 @@ export default {
       },
       fontFamily: {
         display: ["Space Grotesk", "Inter", "ui-sans-serif", "system-ui"],
-        sans: ["Inter", "ui-sans-serif", "system-ui"],
+        sans: ["BodyFont", "ui-sans-serif", "system-ui"],
+        "body-copy": ["Manifont Grotesk", "ui-sans-serif", "system-ui"],
       },
       boxShadow: {
         glow: "0 0 40px rgba(255, 255, 255, 0.18)",
