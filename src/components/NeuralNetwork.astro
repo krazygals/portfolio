@@ -80,8 +80,9 @@ import { featuredProjects } from "../data/featured-projects";
   .interaction {
     display: none;
     position: absolute;
-    inset: 0 1rem;
-    touch-action: pan-y;
+    inset: 0;
+    z-index: 0;
+    touch-action: none;
     cursor: grab;
   }
 
@@ -137,7 +138,17 @@ import { featuredProjects } from "../data/featured-projects";
   }
 
   @media (hover: none), (pointer: coarse) {
-    [data-ready] .project-node { max-width: 47vw; white-space: normal; pointer-events: auto; }
+    /* Keep labels visible but let empty bust space stay draggable/zoomable. */
+    [data-ready] .project-node:not([data-offscreen]):not([aria-expanded="true"]) {
+      max-width: 47vw;
+      white-space: normal;
+      pointer-events: none;
+    }
+    [data-ready] .project-node:is([data-offscreen], [aria-expanded="true"]) {
+      max-width: 47vw;
+      white-space: normal;
+      pointer-events: auto;
+    }
   }
 
   .project-node:focus-visible, .project-preview :is(a, button):focus-visible {
@@ -235,6 +246,7 @@ import { featuredProjects } from "../data/featured-projects";
     .project-preview:not([hidden]) { animation: none !important; }
   }
 
+  /* Headline stays visible over the bust, but must not steal drag/zoom/pick. */
   :global([data-hero-content]:has(neural-projects[data-ready]) .hero-headline) {
     background: radial-gradient(ellipse at center, #050505c4 0%, #05050588 54%, transparent 78%);
     pointer-events: none;
@@ -243,7 +255,13 @@ import { featuredProjects } from "../data/featured-projects";
   }
 
   :global([data-hero-content]:has(neural-projects[data-ready]) .hero-headline h1) {
-    pointer-events: auto;
-    user-select: text;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Keep readable page copy above the interaction proxy. */
+  :global([data-hero-content]:has(neural-projects[data-ready]) [data-home-intro]:not(:has(.hero-headline))) {
+    position: relative;
+    z-index: 2;
   }
 </style>
