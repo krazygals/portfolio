@@ -16,6 +16,7 @@
   /* type */
   --font-header-one: "HeaderFont", ui-sans-serif, system-ui;
   --font-display: var(--font-header-one);
+  --font-subtitle: "SubheadFont", ui-sans-serif, system-ui;
   --font-sans: "BodyFont", ui-sans-serif, system-ui;
   --font-body-copy: "Manifont Grotesk", ui-sans-serif, system-ui;
 }
@@ -33,11 +34,14 @@
   font-display: swap;
 }
 
+/* Subtitles — Panchang Extralight */
 @font-face {
-  font-family: 'SubheadFont';
-  src: url('/fonts/subheading/Orbitron-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: "SubheadFont";
+  src: url("/fonts/subheading/Panchang-Extralight.woff2") format("woff2"),
+       url("/fonts/subheading/Panchang-Extralight.woff") format("woff");
+  font-weight: 200;
   font-style: normal;
+  font-display: swap;
 }
 
 /* Manifont Grotesk — body / sans default (OFL-1.1)
@@ -97,8 +101,9 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.02em;
 }
 
-.eyebrow, .subhead {
-  font-family: 'SubheadFont', sans-serif;
+.eyebrow, .subhead, .subtitle {
+  font-family: var(--font-subtitle);
+  font-weight: 200;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
