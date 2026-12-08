@@ -7,23 +7,26 @@ import { createParticleFibers } from "./neural-particles";
 import { createNeuralGraph } from "./neural-graph";
 
 const PULSE_CAPACITY = 512;
-const FOCUS_SECONDS = 0.8;
+const FOCUS_SECONDS = 1.05;
+const ENTRANCE_SECONDS = 2.45;
 const ENTRY_DISTANCE = 35;
 const MICRO_ENTRY = 13;
 
 // Particleify-inspired motion (stay inside existing bust / NOVA path).
-const POINTER_VIEW_FRACTION = 0.22;
-const FORCE_BRUSH = 0.055;
+const POINTER_VIEW_FRACTION = 0.26;
+const FORCE_BRUSH = 0.08;
 const FORCE_REPEL = 0.12;
-const SPRING = 0.11;
-const DAMP = 0.78;
+const SPRING = 0.13;
+const DAMP = 0.76;
 const MAX_OFFSET = 1.65;
 const MAX_VELOCITY = 0.55;
 const NEURON_MAX_OFFSET = 0.72;
 const NEURON_MAX_VELOCITY = 0.28;
-const AUTO_YAW = 0.035;
-const AUTO_IDLE_SECONDS = 2.4;
+const AUTO_YAW = 0.028;
+const AUTO_IDLE_SECONDS = 2.8;
 const AMBIENT_SCALE = 0.55;
+const ZOOM_LOG_CLAMP = 0.32;
+const ZOOM_STEP = 16;
 
 export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -69,6 +72,9 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
   let lastInteract = 0;
   let autoYawSign = 1;
   let flightTween;
+  let entranceActive = false;
+  let hasEntered = false;
+  const entranceCalls = [];
 
   let field;
   let frame = 0;
@@ -124,6 +130,10 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     offset.addScaledVector(velocity, step).clampLength(0, maxOffset);
   }
 
+  function clearEntranceCalls() {
+    while (entranceCalls.length) entranceCalls.pop()?.kill?.();
+  }
+
   function killFlight(snap) {
     if (flightTween) {
       flightTween.kill();
@@ -134,9 +144,19 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
       cameraTarget.copy(cameraFlight.lookAt);
     }
     cameraFlight = undefined;
+    if (entranceActive) {
+      entranceActive = false;
+      hasEntered = true;
+      clearEntranceCalls();
+    }
   }
 
-  function startFlight(destination, lookAt) {
+  function startFlight(destination, lookAt, {
+    duration = FOCUS_SECONDS,
+    ease = "power3.inOut",
+    entrance = false,
+    onComplete,
+  } = {}) {
     killFlight(false);
     const state = {
       px: camera.position.x,
@@ -147,9 +167,13 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
       tz: cameraTarget.z,
     };
     cameraFlight = { destination, lookAt };
+    if (entrance) {
+      entranceActive = true;
+      hasEntered = false;
+    }
     flightTween = gsap.to(state, {
-      duration: FOCUS_SECONDS,
-      ease: "power2.inOut",
+      duration,
+      ease,
       px: destination.x,
       py: destination.y,
       pz: destination.z,
@@ -164,11 +188,69 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
       onComplete() {
         cameraFlight = undefined;
         flightTween = undefined;
+        if (entrance) {
+          entranceActive = false;
+          hasEntered = true;
+        }
         syncOrbit();
         if (selected < 0) previousView = undefined;
+        onComplete?.();
         requestFrame();
       },
     });
+  }
+
+  function startEntrance() {
+    if (reducedMotion.matches) {
+      camera.position.copy(NOVA_CENTER).add(new THREE.Vector3(0, 0, ENTRY_DISTANCE));
+      cameraTarget.copy(NOVA_CENTER);
+      syncOrbit();
+      hasEntered = true;
+      requestFrame();
+      return;
+    }
+
+    // Gather: silhouette first, then dolly into the living network.
+    camera.position.copy(overviewPosition);
+    cameraTarget.copy(overviewTarget);
+    syncOrbit();
+    orbit.radius = overviewDistance;
+    orbitGoal.radius = ENTRY_DISTANCE;
+
+    const destination = NOVA_CENTER.clone().add(new THREE.Vector3(0, 0, ENTRY_DISTANCE));
+    const lookAt = NOVA_CENTER.clone();
+    clearEntranceCalls();
+
+    // Staggered pulse cascade — periphery gathers toward NOVA as we approach.
+    const gatherOrder = [
+      ...Array.from({ length: PROJECT_COUNT }, (_, index) => index).reverse(),
+      NOVA,
+    ];
+    gatherOrder.forEach((index, order) => {
+      const call = gsap.delayedCall(0.28 + order * 0.22, () => {
+        if (!entranceActive || disposed) return;
+        fire(index, 0, undefined, true, 0.85 + order * 0.04);
+        requestFrame();
+      });
+      entranceCalls.push(call);
+    });
+
+    startFlight(destination, lookAt, {
+      duration: ENTRANCE_SECONDS,
+      ease: "power3.inOut",
+      entrance: true,
+      onComplete() {
+        clearEntranceCalls();
+        fire(NOVA, 0, undefined, true, 1.15);
+        noteInteract();
+      },
+    });
+  }
+
+  function interruptFlight() {
+    if (!cameraFlight) return;
+    killFlight(false);
+    syncOrbit();
   }
 
   function syncPointerUniforms(radius, strength, brush) {
@@ -308,7 +390,10 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     if (cameraFlight) {
       // GSAP owns position/target during focus flights.
     } else if (!reducedMotion.matches) {
-      if (!dragging && selected < 0 && !hovering && time - lastInteract > AUTO_IDLE_SECONDS) {
+      if (
+        hasEntered && !entranceActive && !dragging && selected < 0 && !hovering &&
+        time - lastInteract > AUTO_IDLE_SECONDS
+      ) {
         const next = orbitGoal.theta + autoYawSign * AUTO_YAW * dt;
         if (next > 1.15 || next < -1.15) autoYawSign *= -1;
         orbitGoal.theta = THREE.MathUtils.clamp(next, -1.15, 1.15);
@@ -601,6 +686,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
 
   buildField();
   resize();
+  startEntrance();
   return {
     move(x, y) {
       setPointer(x, y);
@@ -629,10 +715,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     },
     rotate(dx, dy) {
       if (reducedMotion.matches) return;
-      if (cameraFlight) {
-        killFlight(false);
-        syncOrbit();
-      }
+      interruptFlight();
       noteInteract();
       orbitGoal.theta = THREE.MathUtils.clamp(orbitGoal.theta - dx * 0.0055, -1.15, 1.15);
       orbitGoal.phi = THREE.MathUtils.clamp(orbitGoal.phi - dy * 0.0055, 0.85, 2.25);
@@ -640,15 +723,16 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     },
     zoom(factor) {
       if (reducedMotion.matches) return false;
-      if (cameraFlight) {
-        killFlight(false);
-        syncOrbit();
-      }
+      interruptFlight();
       noteInteract();
       const current = selected >= 0 ? orbitGoal.radius : orbitGoal.radius - travelGoal * 12;
       const next = selected >= 0
         ? THREE.MathUtils.clamp(current * factor, 12, 65)
-        : THREE.MathUtils.clamp(current + THREE.MathUtils.clamp(Math.log(factor), -0.55, 0.55) * (28 + current * 0.35), 1, overviewDistance);
+        : THREE.MathUtils.clamp(
+          current + THREE.MathUtils.clamp(Math.log(factor), -ZOOM_LOG_CLAMP, ZOOM_LOG_CLAMP) * (ZOOM_STEP + current * 0.22),
+          1,
+          overviewDistance,
+        );
       if (next === current) {
         requestFrame();
         return true;
@@ -661,7 +745,6 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     },
     select,
     refresh: requestFrame,
-    // A future entrance sequence can pause autonomous drawing without replacing the scene.
     setSuspended(value) {
       suspended = value;
       resetFrame();
@@ -669,6 +752,7 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
+      clearEntranceCalls();
       killFlight(false);
       listeners.abort();
       resizeObserver.disconnect();
