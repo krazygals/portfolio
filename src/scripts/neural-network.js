@@ -310,8 +310,8 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
     } else if (!reducedMotion.matches) {
       if (!dragging && selected < 0 && !hovering && time - lastInteract > AUTO_IDLE_SECONDS) {
         const next = orbitGoal.theta + autoYawSign * AUTO_YAW * dt;
-        if (next > 0.7 || next < -0.7) autoYawSign *= -1;
-        orbitGoal.theta = THREE.MathUtils.clamp(next, -0.7, 0.7);
+        if (next > 1.15 || next < -1.15) autoYawSign *= -1;
+        orbitGoal.theta = THREE.MathUtils.clamp(next, -1.15, 1.15);
       }
       const damping = 1 - 0.94 ** (dt * 60);
       orbit.theta = THREE.MathUtils.lerp(orbit.theta, orbitGoal.theta, damping);
@@ -324,10 +324,14 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
       cameraTarget.copy(orbitCenter);
       travel = THREE.MathUtils.lerp(travel, travelGoal, damping);
       if (selected < 0) {
+        // Soft overview bias only — full framing was zeroing orbit once zoomed out.
         const framing = THREE.MathUtils.smoothstep(orbit.radius, ENTRY_DISTANCE, overviewDistance);
+        const overviewBlend = dragging ? 0 : framing * framing * 0.42;
         overviewPosition.z = orbit.radius;
-        camera.position.lerp(overviewPosition, framing);
-        cameraTarget.lerp(overviewTarget, framing);
+        if (overviewBlend > 0.001) {
+          camera.position.lerp(overviewPosition, overviewBlend);
+          cameraTarget.lerp(overviewTarget, overviewBlend);
+        }
         if (travel > 0.001) {
           corridor.getPointAt(travel, passage);
           camera.position.lerp(passage, THREE.MathUtils.smoothstep(travel, 0, 0.35));
@@ -624,22 +628,35 @@ export function mountNeuralNetwork(canvas, { onHover, onProjectPosition }) {
       if (active) noteInteract();
     },
     rotate(dx, dy) {
-      if (reducedMotion.matches || cameraFlight) return;
+      if (reducedMotion.matches) return;
+      if (cameraFlight) {
+        killFlight(false);
+        syncOrbit();
+      }
       noteInteract();
-      orbitGoal.theta = THREE.MathUtils.clamp(orbitGoal.theta - dx * 0.004, -0.7, 0.7);
-      orbitGoal.phi = THREE.MathUtils.clamp(orbitGoal.phi - dy * 0.004, 1.0, 2.14);
+      orbitGoal.theta = THREE.MathUtils.clamp(orbitGoal.theta - dx * 0.0055, -1.15, 1.15);
+      orbitGoal.phi = THREE.MathUtils.clamp(orbitGoal.phi - dy * 0.0055, 0.85, 2.25);
+      requestFrame();
     },
     zoom(factor) {
-      if (reducedMotion.matches || cameraFlight) return false;
+      if (reducedMotion.matches) return false;
+      if (cameraFlight) {
+        killFlight(false);
+        syncOrbit();
+      }
       noteInteract();
       const current = selected >= 0 ? orbitGoal.radius : orbitGoal.radius - travelGoal * 12;
       const next = selected >= 0
         ? THREE.MathUtils.clamp(current * factor, 12, 65)
         : THREE.MathUtils.clamp(current + THREE.MathUtils.clamp(Math.log(factor), -0.55, 0.55) * (28 + current * 0.35), 1, overviewDistance);
-      if (next === current) return true;
+      if (next === current) {
+        requestFrame();
+        return true;
+      }
       const distance = selected >= 0 ? next : Math.max(MICRO_ENTRY, next);
       travelGoal = selected >= 0 ? 0 : (distance - next) / 12;
       orbitGoal.radius = distance;
+      requestFrame();
       return true;
     },
     select,
