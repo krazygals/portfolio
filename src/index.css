@@ -14,23 +14,23 @@
   --color-ink-contrast: #0a0a0a;
 
   /* type */
-  --font-display: "Bebas Neue", system-ui, ui-sans-serif;
+  --font-header-one: "HeaderFont", ui-sans-serif, system-ui;
+  --font-display: var(--font-header-one);
   --font-sans: "BodyFont", ui-sans-serif, system-ui;
   --font-body-copy: "Manifont Grotesk", ui-sans-serif, system-ui;
 }
 
 /* --- BASE --- */
+/* Header One — Panchang (ITF Free Font License / Fontshare)
+   https://www.fontshare.com/fonts/panchang */
 @font-face {
-  font-family: "Bebas Neue";
-  src: url("https://fonts.gstatic.com/s/bebasneue/v24/JTUSjIg1_i6t8kCHKm459Wlhzg.ttf") format("truetype");
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'HeaderFont';
-  src: url('/fonts/heading/Facade-Ouest.otf') format('opentype');
-  font-weight: 400;
+  font-family: "HeaderFont";
+  src: url("/fonts/heading/Panchang-Variable.woff2") format("woff2"),
+       url("/fonts/heading/Panchang-Variable.woff") format("woff"),
+       url("/fonts/heading/Panchang-Regular.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -89,8 +89,10 @@ body {
   font-family: var(--font-body-copy);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'HeaderFont', sans-serif;
+h1, h2, h3, h4, h5, h6,
+.header-one,
+.topbar-categories {
+  font-family: var(--font-header-one);
   font-weight: 400;
   letter-spacing: 0.02em;
 }
@@ -151,7 +153,7 @@ a:hover {
 }
 
 .h1-condensed {
-  font-family: var(--font-display);
+  font-family: var(--font-header-one);
   letter-spacing: 0.5px;
 }
 
