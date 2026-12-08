@@ -15,7 +15,8 @@
 
   /* type */
   --font-display: "Bebas Neue", system-ui, ui-sans-serif;
-  --font-sans: "Manifont Grotesk", "BodyFont", ui-sans-serif, system-ui;
+  --font-sans: "BodyFont", ui-sans-serif, system-ui;
+  --font-body-copy: "Manifont Grotesk", ui-sans-serif, system-ui;
 }
 
 /* --- BASE --- */
@@ -65,27 +66,10 @@
   font-display: swap;
 }
 
-/* Keep BodyFont alias so existing rules keep working */
 @font-face {
   font-family: "BodyFont";
-  src: url("/fonts/paragraph/ManifontGroteskBook.woff") format("woff");
+  src: url("/fonts/paragraph/Electrolize-Regular.ttf") format("truetype");
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "BodyFont";
-  src: url("/fonts/paragraph/ManifontGroteskBookItalic.woff") format("woff");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "BodyFont";
-  src: url("/fonts/paragraph/ManifontGroteskBold.woff") format("woff");
-  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -96,8 +80,13 @@ body {
   height: 100%;
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: "BodyFont", sans-serif;
   font-weight: 400;
+}
+
+/* Long-form copy only: home intro, project blurbs/details, about CV prose */
+.body-copy {
+  font-family: var(--font-body-copy);
 }
 
 h1, h2, h3, h4, h5, h6 {

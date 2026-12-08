@@ -211,7 +211,12 @@ import { featuredProjects } from "../data/featured-projects";
 
   .project-preview h2 { font-size: clamp(1.6rem, 4vw, 2.65rem); }
   .project-preview h2:focus { outline: none; }
-  .project-description { max-width: 62ch; margin-block: 0.5rem 0.85rem; line-height: 1.55; }
+  .project-description {
+    max-width: 62ch;
+    margin-block: 0.5rem 0.85rem;
+    line-height: 1.55;
+    font-family: var(--font-body-copy);
+  }
   .project-preview ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; padding: 0; list-style: none; color: #a3a3a3; font-size: 0.82rem; }
   .case-study { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-block: 0.8rem 1.35rem; padding: 0 0.75rem; border: 1px solid #737373; color: #e5e5e5; }
   .case-study:hover { background: #262626; color: #fff; }
